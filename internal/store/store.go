@@ -139,10 +139,15 @@ func (s *Store) Get(id string) (bookmark.Bookmark, bool) {
 //
 // A new bookmark is assigned a unique ID. When an existing bookmark matches by
 // URL, its ID is preserved so links into the API stay stable.
+//
+// The category is canonicalized before it is stored, so "Media", "media" and
+// " media " are one group rather than three.
 func (s *Store) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 	if err := bk.Validate(); err != nil {
 		return bookmark.Bookmark{}, fmt.Errorf("store: upsert: %w", err)
 	}
+
+	bk.Category = bookmark.NormalizeCategory(bk.Category)
 
 	s.mutex.Lock()
 	defer s.mutex.Unlock()

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/url"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -27,6 +28,9 @@ const staticIconPath = "/static/icons/"
 // defaultIcon is used when a bookmark has no usable icon.
 const defaultIcon = staticIconPath + "globe.svg"
 
+// DefaultCategory groups bookmarks that do not declare one.
+const DefaultCategory = "Other"
+
 // Bookmark is a single link with metadata.
 type Bookmark struct {
 	ID          string `json:"id"`
@@ -34,6 +38,13 @@ type Bookmark struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Icon        string `json:"icon"`
+	Category    string `json:"category"`
+}
+
+// Grouped is one category and the bookmarks that belong to it.
+type Grouped struct {
+	Category  string     `json:"category"`
+	Bookmarks []Bookmark `json:"bookmarks"`
 }
 
 // Validate checks the bookmark and returns an error describing the first
@@ -126,4 +137,79 @@ func Sort(bookmarks []Bookmark) {
 		}
 		return bookmarks[i].Title < bookmarks[j].Title
 	})
+}
+
+// CategoryOf returns the category a bookmark belongs to, falling back to
+// DefaultCategory when none is set. The returned name is normalized, so
+// "Media" and "media" are one group.
+func CategoryOf(b Bookmark) string {
+	if c := NormalizeCategory(b.Category); c != "" {
+		return c
+	}
+	return DefaultCategory
+}
+
+// NormalizeCategory canonicalizes a category name: it trims and collapses
+// whitespace, and lowercases the result, so "Media", " media " and "MEDIA"
+// are treated as one group.
+//
+// The returned name is the canonical form, so it is also what is displayed.
+func NormalizeCategory(raw string) string {
+	c := strings.Join(strings.Fields(raw), " ")
+	if c == "" {
+		return ""
+	}
+	return strings.ToLower(c)
+}
+
+// GroupByCategory sorts bookmarks and returns them grouped by category.
+//
+// Within a group, bookmarks keep the order produced by Sort. Groups are ordered
+// alphabetically, except that DefaultCategory is always placed last, so an
+// uncategorized bookmark never interrupts an otherwise named list.
+func GroupByCategory(bookmarks []Bookmark) []Grouped {
+	sorted := make([]Bookmark, len(bookmarks))
+	copy(sorted, bookmarks)
+	Sort(sorted)
+
+	// Collect the distinct categories, then order them case-insensitively so
+	// "Media" and "media" read as one list.
+	set := make(map[string]bool)
+	for _, b := range sorted {
+		set[CategoryOf(b)] = true
+	}
+
+	names := make([]string, 0, len(set))
+	for c := range set {
+		names = append(names, c)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		return strings.ToLower(names[i]) < strings.ToLower(names[j])
+	})
+
+	// Move the default group to the end, so an uncategorized bookmark is
+	// never the first heading on the page.
+	if i := slices.Index(names, DefaultCategory); i >= 0 && i != len(names)-1 {
+		names = append(slices.Delete(names, i, i+1), DefaultCategory)
+	}
+
+	groups := make([]Grouped, 0, len(names))
+	for _, c := range names {
+		groups = append(groups, Grouped{
+			Category:  c,
+			Bookmarks: filters(sorted, func(b Bookmark) bool { return CategoryOf(b) == c }),
+		})
+	}
+	return groups
+}
+
+// filters returns the elements of s for which keep returns true, preserving order.
+func filters(s []Bookmark, keep func(Bookmark) bool) []Bookmark {
+	out := make([]Bookmark, 0, len(s))
+	for _, v := range s {
+		if keep(v) {
+			out = append(out, v)
+		}
+	}
+	return out
 }

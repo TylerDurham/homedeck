@@ -14,24 +14,29 @@
   </header>
 
   <main>
-    {{if .Bookmarks}}
-    <ul class="grid">
-      {{range .Bookmarks}}
-      <li class="card">
-        <a href="{{.URL}}" rel="noopener noreferrer" target="new">
-          <span class="icon">
-            <img src="{{.IconPath}}" alt="" width="32" height="32">
-          </span>
-          <span class="text">
-            <span class="title">{{.Title}}</span>
-            {{if .Description}}
-            <span class="desc">{{.Description}}</span>
-            {{end}}
-          </span>
-        </a>
-      </li>
-      {{end}}
-    </ul>
+    {{if .Groups}}
+    {{range .Groups}}
+    <section class="group">
+      <h2 class="group-title">{{.Category}}</h2>
+      <ul class="grid">
+        {{range .Bookmarks}}
+        <li class="card">
+          <a href="{{.URL}}" rel="noopener noreferrer" target="_blank">
+            <span class="icon">
+              <img src="{{.IconPath}}" alt="" width="32" height="32">
+            </span>
+            <span class="text">
+              <span class="title">{{.Title}}</span>
+              {{if .Description}}
+              <span class="desc">{{.Description}}</span>
+              {{end}}
+            </span>
+          </a>
+        </li>
+        {{end}}
+      </ul>
+    </section>
+    {{end}}
     {{else}}
     <p class="empty">
       No bookmarks yet. Add one to

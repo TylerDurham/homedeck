@@ -210,17 +210,19 @@ func chain(h http.Handler, m ...func(http.Handler) http.Handler) http.Handler {
 
 // --- handlers ---
 
-func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
-	bookmarks := s.store.All()
+func (s *Server) handleIndex(w http.ResponseWriter, _ *http.Request) {
+	groups := bookmark.GroupByCategory(s.store.All())
 
 	data := struct {
-		Version   string
-		GoVersion string
-		Bookmarks []bookmark.Bookmark
+		Version    string
+		GoVersion  string
+		Groups     []bookmark.Grouped
+		Categories []string
 	}{
-		Version:   s.cfg.Version,
-		GoVersion: runtime.Version(),
-		Bookmarks: bookmarks,
+		Version:    s.cfg.Version,
+		GoVersion:  runtime.Version(),
+		Groups:     groups,
+		Categories: categories(groups),
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -228,6 +230,15 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 		s.logger.Error("template render", "error", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 	}
+}
+
+// categories returns the category names of the groups, for the navigation.
+func categories(groups []bookmark.Grouped) []string {
+	out := make([]string, 0, len(groups))
+	for _, g := range groups {
+		out = append(out, g.Category)
+	}
+	return out
 }
 
 func (s *Server) handleListBookmarks(w http.ResponseWriter, _ *http.Request) {
