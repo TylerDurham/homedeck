@@ -68,6 +68,23 @@ footer {
 
 /* --- bookmarks --- */
 
+.group {
+  margin-bottom: 2.5rem;
+}
+
+.group:last-child {
+  margin-bottom: 0;
+}
+
+.group-title {
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
 .grid {
   margin: 0;
   padding: 0;

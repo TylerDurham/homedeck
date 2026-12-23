@@ -33,7 +33,7 @@ The server exposes:
 
 ## Bookmarks
 
-A bookmark has a URL, title, description and icon.
+A bookmark has a URL, title, description, icon and category.
 
 Bookmarks are stored as a JSON document on disk, at `data/bookmarks.json` by
 default. Override the location with `--store-file` or `HOMEDECK_STORE_FILE`.
@@ -68,10 +68,20 @@ A missing or unsupported icon falls back to `/static/icons/globe.svg`.
     "url": "https://go.dev/docs/",
     "title": "Go Docs",
     "description": "Official documentation and tutorials",
-    "icon": "globe.svg"
+    "icon": "globe.svg",
+    "category": "reference"
   }
 ]
 ```
+
+### Categories
+
+Bookmarks are grouped by category. A category is a plain string, and is
+canonicalized on write: surrounding and repeated whitespace is removed, and
+the result is lowercased, so `Media`, `media` and `" media "` are one group.
+
+The page renders one section per category, ordered alphabetically, with the
+`Other` group always last. A bookmark with no category belongs to `Other`.
 
 ## Commands
 
