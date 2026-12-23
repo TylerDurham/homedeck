@@ -1,0 +1,45 @@
+# Git
+.git
+.gitignore
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Build artifacts
+bin/
+tmp/
+/dist/
+/*dist/
+
+# Test & coverage
+*.test
+coverage.*
+*.out
+.prof
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Environment files — do NOT bake secrets into the image.
+.env
+.env.*
+!.env.example
+
+# VCS, IDE and OS cruft
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CI and dependency directories
+.github/
+.gitlab-ci.yml
+.golangci.yml
+
+# The Go module cache is populated by the builder stage.
+/vendor/

@@ -1,0 +1,39 @@
+# --- binaries / build output ---
+/bin/
+/tmp/
+/dist/
+
+# --- test & coverage ---
+*.test
+coverage.*
+*.out
+
+# --- go workspace files ---
+go.work
+go.work.sum
+
+# --- env files (never commit real secrets) ---
+.env
+.env.*
+!.env.example
+
+# --- vendor (only if you intentionally commit them) ---
+/vendor/
+
+# --- editors & OS cruft ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# --- local database files ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- bookmark store (local state, not source) ---
+/data/
+# ...but keep a committable example so the shape is discoverable.
+!/data/bookmarks.example.json
