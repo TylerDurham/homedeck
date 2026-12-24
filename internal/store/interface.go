@@ -15,6 +15,8 @@ type Store interface {
 	// Delete removes the bookmark with the given ID, reporting whether it was
 	// found.
 	Delete(id string) (bool, error)
+	// Categories returns all bookmark categories.
+	Categories() []bookmark.Category
 }
 
 // New creates a Store backed by a SQLite database.

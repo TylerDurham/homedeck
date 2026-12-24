@@ -67,7 +67,7 @@ func (s *SQLiteStore) All() []bookmark.Bookmark {
 			Title:       dbBk.Title,
 			Description: dbBk.Description,
 			Icon:        dbBk.Icon,
-			Category:    dbBk.Category,
+			CategoryID:  dbBk.CategoryID,
 		})
 	}
 
@@ -95,7 +95,7 @@ func (s *SQLiteStore) Get(id string) (bookmark.Bookmark, bool) {
 		Title:       dbBk.Title,
 		Description: dbBk.Description,
 		Icon:        dbBk.Icon,
-		Category:    dbBk.Category,
+		CategoryID:  dbBk.CategoryID,
 	}, true
 }
 
@@ -105,12 +105,31 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 		return bookmark.Bookmark{}, fmt.Errorf("store: upsert: %w", err)
 	}
 
-	bk.Category = bookmark.NormalizeCategory(bk.Category)
+	// Ensure the category exists. If CategoryID is empty, use the default.
+	categoryID := strings.TrimSpace(bk.CategoryID)
+	if categoryID == "" {
+		categoryID = bookmark.DefaultCategory
+	} else {
+		categoryID = bookmark.NormalizeCategory(categoryID)
+	}
+	bk.CategoryID = categoryID
 
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
 	ctx := context.Background()
+
+	// Ensure the category exists in the lookup table.
+	if _, err := s.queries.GetBookmarkCategory(ctx, categoryID); err == sql.ErrNoRows {
+		if err := s.queries.UpsertBookmarkCategory(ctx, db.UpsertBookmarkCategoryParams{
+			ID:   categoryID,
+			Name: categoryID,
+		}); err != nil {
+			return bookmark.Bookmark{}, fmt.Errorf("store: create category: %w", err)
+		}
+	} else if err != nil {
+		return bookmark.Bookmark{}, fmt.Errorf("store: check category: %w", err)
+	}
 
 	// Check if a bookmark with this URL already exists.
 	existing, err := s.queries.GetBookmarkByURL(ctx, bk.URL)
@@ -126,7 +145,7 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 			Title:       bk.Title,
 			Description: bk.Description,
 			Icon:        bk.Icon,
-			Category:    bk.Category,
+			CategoryID:  bk.CategoryID,
 		})
 		if err != nil {
 			return bookmark.Bookmark{}, fmt.Errorf("store: insert: %w", err)
@@ -146,7 +165,7 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 		Title:       bk.Title,
 		Description: bk.Description,
 		Icon:        bk.Icon,
-		Category:    bk.Category,
+		CategoryID:  bk.CategoryID,
 		ID:          bk.ID,
 	})
 	if err != nil {
@@ -183,4 +202,26 @@ func (s *SQLiteStore) Delete(id string) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// Categories returns all bookmark categories.
+func (s *SQLiteStore) Categories() []bookmark.Category {
+	s.mutex.RLock()
+	defer s.mutex.RUnlock()
+
+	ctx := context.Background()
+	dbCategories, err := s.queries.ListBookmarkCategories(ctx)
+	if err != nil {
+		return []bookmark.Category{}
+	}
+
+	categories := make([]bookmark.Category, 0, len(dbCategories))
+	for _, c := range dbCategories {
+		categories = append(categories, bookmark.Category{
+			ID:   c.ID,
+			Name: c.Name,
+		})
+	}
+
+	return categories
 }

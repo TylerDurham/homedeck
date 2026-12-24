@@ -196,7 +196,13 @@ func chain(h http.Handler, m ...func(http.Handler) http.Handler) http.Handler {
 // --- handlers ---
 
 func (s *Server) handleIndex(w http.ResponseWriter, _ *http.Request) {
-	groups := bookmark.GroupByCategory(s.store.All())
+	bookmarks := s.store.All()
+	categories := s.store.Categories()
+	categoryMap := make(map[string]string)
+	for _, c := range categories {
+		categoryMap[c.ID] = c.Name
+	}
+	groups := bookmark.GroupByCategory(bookmarks, categoryMap)
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := Index(s.cfg.Version, runtime.Version(), groups).Render(context.Background(), w); err != nil {
@@ -250,7 +256,7 @@ type bookmarkForm struct {
 	Title       string
 	Description string
 	Icon        string
-	Category    string
+	CategoryID  string
 }
 
 func (s *Server) handleAdmin(w http.ResponseWriter, r *http.Request) {
@@ -353,7 +359,7 @@ func (s *Server) parseBookmarkForm(w http.ResponseWriter, r *http.Request) (book
 		Title:       strings.TrimSpace(r.PostFormValue("title")),
 		Description: strings.TrimSpace(r.PostFormValue("description")),
 		Icon:        strings.TrimSpace(r.PostFormValue("icon")),
-		Category:    r.PostFormValue("category"),
+		CategoryID:  strings.TrimSpace(r.PostFormValue("category")),
 	}, true
 }
 
@@ -364,7 +370,7 @@ func (f bookmarkForm) toBookmark() bookmark.Bookmark {
 		Title:       f.Title,
 		Description: f.Description,
 		Icon:        f.Icon,
-		Category:    f.Category,
+		CategoryID:  f.CategoryID,
 	}
 }
 

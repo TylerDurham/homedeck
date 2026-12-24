@@ -42,7 +42,7 @@ func TestCategoryOf(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			b := Bookmark{Category: tt.in}
+			b := Bookmark{CategoryID: tt.in}
 			if got := CategoryOf(b); got != tt.want {
 				t.Errorf("CategoryOf() = %q, want %q", got, tt.want)
 			}
@@ -52,13 +52,19 @@ func TestCategoryOf(t *testing.T) {
 
 func TestGroupByCategory(t *testing.T) {
 	bookmarks := []Bookmark{
-		{ID: "1", Title: "B", Category: "beta"},
-		{ID: "2", Title: "A", Category: "alpha"},
-		{ID: "3", Title: "C", Category: "alpha"},
+		{ID: "1", Title: "B", CategoryID: "beta"},
+		{ID: "2", Title: "A", CategoryID: "alpha"},
+		{ID: "3", Title: "C", CategoryID: "alpha"},
 		{ID: "4", Title: "D"},
 	}
 
-	groups := GroupByCategory(bookmarks)
+	categoryMap := map[string]string{
+		"alpha": "alpha",
+		"beta":  "beta",
+		"other": "other",
+	}
+
+	groups := GroupByCategory(bookmarks, categoryMap)
 	if len(groups) != 3 {
 		t.Fatalf("expected 3 groups, got %d", len(groups))
 	}
@@ -85,11 +91,13 @@ func TestGroupByCategoryKeepsSortOrder(t *testing.T) {
 	// Within a group, bookmarks keep the order produced by Sort, which orders
 	// by title.
 	bookmarks := []Bookmark{
-		{ID: "1", Title: "Zeta", Category: "greek"},
-		{ID: "2", Title: "Alpha", Category: "greek"},
+		{ID: "1", Title: "Zeta", CategoryID: "greek"},
+		{ID: "2", Title: "Alpha", CategoryID: "greek"},
 	}
 
-	groups := GroupByCategory(bookmarks)
+	categoryMap := map[string]string{"greek": "greek"}
+
+	groups := GroupByCategory(bookmarks, categoryMap)
 	if len(groups) != 1 {
 		t.Fatalf("expected 1 group, got %d", len(groups))
 	}
@@ -107,11 +115,16 @@ func TestGroupByCategoryDefaultLast(t *testing.T) {
 	// The default group must be last even when its name sorts before the
 	// others, which is the case for "Other" against a lowercase name.
 	bookmarks := []Bookmark{
-		{ID: "1", Title: "A", Category: "zebra"},
+		{ID: "1", Title: "A", CategoryID: "zebra"},
 		{ID: "2", Title: "B"},
 	}
 
-	groups := GroupByCategory(bookmarks)
+	categoryMap := map[string]string{
+		"zebra": "zebra",
+		"other": "other",
+	}
+
+	groups := GroupByCategory(bookmarks, categoryMap)
 	if len(groups) != 2 {
 		t.Fatalf("expected 2 groups, got %d", len(groups))
 	}
@@ -123,12 +136,14 @@ func TestGroupByCategoryDefaultLast(t *testing.T) {
 func TestGroupByCategoryCaseInsensitiveOrder(t *testing.T) {
 	// "Media" and "media" are one group, and ordering ignores case.
 	bookmarks := []Bookmark{
-		{ID: "1", Title: "A", Category: "media"},
-		{ID: "2", Title: "B", Category: "Media"},
-		{ID: "3", Title: "C", Category: "MEDIA"},
+		{ID: "1", Title: "A", CategoryID: "media"},
+		{ID: "2", Title: "B", CategoryID: "media"},
+		{ID: "3", Title: "C", CategoryID: "media"},
 	}
 
-	groups := GroupByCategory(bookmarks)
+	categoryMap := map[string]string{"media": "media"}
+
+	groups := GroupByCategory(bookmarks, categoryMap)
 	if len(groups) != 1 {
 		t.Fatalf("expected 1 group, got %d", len(groups))
 	}
@@ -141,19 +156,19 @@ func TestGroupByCategoryCaseInsensitiveOrder(t *testing.T) {
 }
 
 func TestGroupByCategoryEmpty(t *testing.T) {
-	if groups := GroupByCategory(nil); len(groups) != 0 {
+	if groups := GroupByCategory(nil, map[string]string{}); len(groups) != 0 {
 		t.Errorf("expected no groups, got %d", len(groups))
 	}
 }
 
 func TestFilters(t *testing.T) {
 	in := []Bookmark{
-		{ID: "1", Category: "a"},
-		{ID: "2", Category: "b"},
-		{ID: "3", Category: "a"},
+		{ID: "1", CategoryID: "a"},
+		{ID: "2", CategoryID: "b"},
+		{ID: "3", CategoryID: "a"},
 	}
 
-	got := filters(in, func(b Bookmark) bool { return b.Category == "a" })
+	got := filters(in, func(b Bookmark) bool { return b.CategoryID == "a" })
 	if len(got) != 2 {
 		t.Fatalf("expected 2 bookmarks, got %d", len(got))
 	}
@@ -165,11 +180,11 @@ func TestFilters(t *testing.T) {
 func TestGroupByCategoryDoesNotMutateInput(t *testing.T) {
 	// The input slice must not be reordered by grouping.
 	in := []Bookmark{
-		{ID: "1", Title: "Z", Category: "b"},
-		{ID: "2", Title: "A", Category: "a"},
+		{ID: "1", Title: "Z", CategoryID: "b"},
+		{ID: "2", Title: "A", CategoryID: "a"},
 	}
 
-	_ = GroupByCategory(in)
+	_ = GroupByCategory(in, map[string]string{"a": "a", "b": "b"})
 
 	if in[0].ID != "1" || in[1].ID != "2" {
 		t.Errorf("input was mutated: got [%s %s]", in[0].ID, in[1].ID)

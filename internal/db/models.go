@@ -10,5 +10,10 @@ type Bookmark struct {
 	Title       string
 	Description string
 	Icon        string
-	Category    string
+	CategoryID  string
+}
+
+type BookmarkCategory struct {
+	ID   string
+	Name string
 }

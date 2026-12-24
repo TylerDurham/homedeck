@@ -19,43 +19,71 @@ func (q *Queries) DeleteBookmark(ctx context.Context, id string) error {
 }
 
 const getBookmark = `-- name: GetBookmark :one
-SELECT id, url, title, description, icon, category FROM bookmarks WHERE id = ?
+SELECT b.id, b.url, b.title, b.description, b.icon, b.category_id, bc.name AS category_name
+FROM bookmarks b
+JOIN bookmark_categories bc ON b.category_id = bc.id
+WHERE b.id = ?
 `
 
-func (q *Queries) GetBookmark(ctx context.Context, id string) (Bookmark, error) {
+type GetBookmarkRow struct {
+	ID           string
+	Url          string
+	Title        string
+	Description  string
+	Icon         string
+	CategoryID   string
+	CategoryName string
+}
+
+func (q *Queries) GetBookmark(ctx context.Context, id string) (GetBookmarkRow, error) {
 	row := q.db.QueryRowContext(ctx, getBookmark, id)
-	var i Bookmark
+	var i GetBookmarkRow
 	err := row.Scan(
 		&i.ID,
 		&i.Url,
 		&i.Title,
 		&i.Description,
 		&i.Icon,
-		&i.Category,
+		&i.CategoryID,
+		&i.CategoryName,
 	)
 	return i, err
 }
 
 const getBookmarkByURL = `-- name: GetBookmarkByURL :one
-SELECT id, url, title, description, icon, category FROM bookmarks WHERE url = ?
+SELECT b.id, b.url, b.title, b.description, b.icon, b.category_id, bc.name AS category_name
+FROM bookmarks b
+JOIN bookmark_categories bc ON b.category_id = bc.id
+WHERE b.url = ?
 `
 
-func (q *Queries) GetBookmarkByURL(ctx context.Context, url string) (Bookmark, error) {
+type GetBookmarkByURLRow struct {
+	ID           string
+	Url          string
+	Title        string
+	Description  string
+	Icon         string
+	CategoryID   string
+	CategoryName string
+}
+
+func (q *Queries) GetBookmarkByURL(ctx context.Context, url string) (GetBookmarkByURLRow, error) {
 	row := q.db.QueryRowContext(ctx, getBookmarkByURL, url)
-	var i Bookmark
+	var i GetBookmarkByURLRow
 	err := row.Scan(
 		&i.ID,
 		&i.Url,
 		&i.Title,
 		&i.Description,
 		&i.Icon,
-		&i.Category,
+		&i.CategoryID,
+		&i.CategoryName,
 	)
 	return i, err
 }
 
 const insertBookmark = `-- name: InsertBookmark :exec
-INSERT INTO bookmarks (id, url, title, description, icon, category) VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO bookmarks (id, url, title, description, icon, category_id) VALUES (?, ?, ?, ?, ?, ?)
 `
 
 type InsertBookmarkParams struct {
@@ -64,7 +92,7 @@ type InsertBookmarkParams struct {
 	Title       string
 	Description string
 	Icon        string
-	Category    string
+	CategoryID  string
 }
 
 func (q *Queries) InsertBookmark(ctx context.Context, arg InsertBookmarkParams) error {
@@ -74,31 +102,45 @@ func (q *Queries) InsertBookmark(ctx context.Context, arg InsertBookmarkParams) 
 		arg.Title,
 		arg.Description,
 		arg.Icon,
-		arg.Category,
+		arg.CategoryID,
 	)
 	return err
 }
 
 const listBookmarks = `-- name: ListBookmarks :many
-SELECT id, url, title, description, icon, category FROM bookmarks ORDER BY title ASC, id ASC
+SELECT b.id, b.url, b.title, b.description, b.icon, b.category_id, bc.name AS category_name
+FROM bookmarks b
+JOIN bookmark_categories bc ON b.category_id = bc.id
+ORDER BY b.title ASC, b.id ASC
 `
 
-func (q *Queries) ListBookmarks(ctx context.Context) ([]Bookmark, error) {
+type ListBookmarksRow struct {
+	ID           string
+	Url          string
+	Title        string
+	Description  string
+	Icon         string
+	CategoryID   string
+	CategoryName string
+}
+
+func (q *Queries) ListBookmarks(ctx context.Context) ([]ListBookmarksRow, error) {
 	rows, err := q.db.QueryContext(ctx, listBookmarks)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Bookmark
+	var items []ListBookmarksRow
 	for rows.Next() {
-		var i Bookmark
+		var i ListBookmarksRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Url,
 			&i.Title,
 			&i.Description,
 			&i.Icon,
-			&i.Category,
+			&i.CategoryID,
+			&i.CategoryName,
 		); err != nil {
 			return nil, err
 		}
@@ -114,7 +156,7 @@ func (q *Queries) ListBookmarks(ctx context.Context) ([]Bookmark, error) {
 }
 
 const updateBookmark = `-- name: UpdateBookmark :exec
-UPDATE bookmarks SET url = ?, title = ?, description = ?, icon = ?, category = ? WHERE id = ?
+UPDATE bookmarks SET url = ?, title = ?, description = ?, icon = ?, category_id = ? WHERE id = ?
 `
 
 type UpdateBookmarkParams struct {
@@ -122,7 +164,7 @@ type UpdateBookmarkParams struct {
 	Title       string
 	Description string
 	Icon        string
-	Category    string
+	CategoryID  string
 	ID          string
 }
 
@@ -132,7 +174,7 @@ func (q *Queries) UpdateBookmark(ctx context.Context, arg UpdateBookmarkParams) 
 		arg.Title,
 		arg.Description,
 		arg.Icon,
-		arg.Category,
+		arg.CategoryID,
 		arg.ID,
 	)
 	return err

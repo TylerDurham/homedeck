@@ -236,10 +236,10 @@ func TestRouterAdminPage(t *testing.T) {
 	srv := newTestServer(t)
 
 	seed(t, srv, bookmark.Bookmark{
-		URL:      "https://example.com",
-		Title:    "Example Site",
-		Icon:     "icon.png",
-		Category: "Reference",
+		URL:        "https://example.com",
+		Title:      "Example Site",
+		Icon:       "icon.png",
+		CategoryID: "Reference",
 	})
 
 	req := httptest.NewRequest(http.MethodGet, "/admin", nil)
@@ -321,7 +321,7 @@ func TestRouterAdminCreateBookmark(t *testing.T) {
 	if len(got) != 1 {
 		t.Fatalf("expected 1 bookmark, got %d", len(got))
 	}
-	if got[0].URL != "https://example.com" || got[0].Category != "reference" {
+	if got[0].URL != "https://example.com" || got[0].CategoryID != "reference" {
 		t.Errorf("stored bookmark = %+v", got[0])
 	}
 }
@@ -379,8 +379,8 @@ func TestRouterAdminUpdateBookmark(t *testing.T) {
 	if got.Title != "New Title" {
 		t.Errorf("Title = %q, want %q", got.Title, "New Title")
 	}
-	if got.Category != "docs" {
-		t.Errorf("Category = %q, want %q", got.Category, "docs")
+	if got.CategoryID != "docs" {
+		t.Errorf("CategoryID = %q, want %q", got.CategoryID, "docs")
 	}
 }
 

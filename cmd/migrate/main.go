@@ -77,7 +77,7 @@ func migrate(db *sql.DB, bookmarks []bookmark.Bookmark) (migrated, skipped int) 
 			continue
 		}
 
-		bk.Category = bookmark.NormalizeCategory(bk.Category)
+		bk.CategoryID = bookmark.NormalizeCategory(bk.CategoryID)
 
 		// Check if a bookmark with this URL already exists.
 		var existingID string
@@ -99,8 +99,8 @@ func migrate(db *sql.DB, bookmarks []bookmark.Bookmark) (migrated, skipped int) 
 		}
 
 		_, err = db.Exec(
-			"INSERT INTO bookmarks (id, url, title, description, icon, category) VALUES (?, ?, ?, ?, ?, ?)",
-			bk.ID, bk.URL, bk.Title, bk.Description, bk.Icon, bk.Category,
+			"INSERT INTO bookmarks (id, url, title, description, icon, category_id) VALUES (?, ?, ?, ?, ?, ?)",
+			bk.ID, bk.URL, bk.Title, bk.Description, bk.Icon, bk.CategoryID,
 		)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "error inserting %s: %v\n", bk.URL, err)
