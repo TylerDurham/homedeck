@@ -62,9 +62,23 @@ build-static:
 run:
     go run ./cmd/homedeck serve --log-level debug
 
-# Run the server with hot reload via air
+# Run the server with hot reload via air (open http://localhost:8090 for auto browser refresh)
 dev:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for tool in air templ; do
+      if ! command -v "$tool" >/dev/null; then
+        echo "missing $tool — run: just dev-tools"
+        exit 1
+      fi
+    done
+    echo "app: http://localhost:8080  |  live reload: http://localhost:8090"
     air
+
+# Install the dev tools used by `just dev`
+dev-tools:
+    go install github.com/air-verse/air@latest
+    go install github.com/a-h/templ/cmd/templ@latest
 
 # Build and run the JSON-to-SQLite migration
 migrate:
