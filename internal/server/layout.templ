@@ -14,6 +14,10 @@ templ Layout(title, version, goVersion string) {
 			<link rel="stylesheet" href="/static/themes/macchiato.css"/>
 			<link rel="stylesheet" href="/static/themes/mocha.css"/>
 			<link rel="stylesheet" href="/static/themes/tokyo-night.css"/>
+			<link rel="stylesheet" href="/static/themes/dracula.css"/>
+			<link rel="stylesheet" href="/static/themes/nord.css"/>
+			<link rel="stylesheet" href="/static/themes/gruvbox.css"/>
+			<link rel="stylesheet" href="/static/themes/material.css"/>
 		</head>
 		<body>
 			{ children... }
@@ -37,6 +41,10 @@ templ header(version string) {
 					<option value="macchiato">Macchiato</option>
 					<option value="mocha" selected>Mocha</option>
 					<option value="tokyo-night">Tokyo Night</option>
+					<option value="dracula">Dracula</option>
+					<option value="nord">Nord</option>
+					<option value="gruvbox">Gruvbox</option>
+					<option value="material">Material Design</option>
 				</select>
 			</div>
 			<span class="muted small">v{ version }</span>
