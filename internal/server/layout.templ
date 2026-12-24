@@ -1,0 +1,35 @@
+package server
+
+templ Layout(title, version, goVersion string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/static/css/app.css"/>
+		</head>
+		<body>
+			{ children... }
+		</body>
+	</html>
+}
+
+templ header(version string) {
+	<header class="topbar">
+		<span class="brand">homedeck</span>
+		<span class="nav">
+			{ children... }
+			<span class="muted small">v{ version }</span>
+		</span>
+	</header>
+}
+
+templ footer(goVersion string) {
+	<footer>
+		<p class="muted small">
+			Go { goVersion } &middot;
+			{ children... }
+		</p>
+	</footer>
+}
