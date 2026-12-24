@@ -6,12 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"html/template"
 	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -21,19 +19,7 @@ import (
 	"github.com/TylerDurham/homedeck/internal/store"
 )
 
-// defaultTemplateDir returns the directory templates are loaded from.
-//
-// Templates are read from disk at startup, so edits show up on the next
-// restart. The directory is resolved relative to the source file that
-// declares this function, which keeps it working regardless of the process
-// working directory.
-func defaultTemplateDir() string {
-	_, thisFile, _, ok := runtime.Caller(0)
-	if ok && thisFile != "" {
-		return filepath.Join(filepath.Dir(thisFile), "templates")
-	}
-	return "internal/server/templates"
-}
+
 
 // Server is the HTTP application server. It owns the lifecycle of the
 // underlying *http.Server and exposes Start/Shutdown for the CLI to drive.
@@ -41,7 +27,6 @@ type Server struct {
 	cfg    config.Config
 	logger *slog.Logger
 	srv    *http.Server
-	tpl    *template.Template
 	store  store.Store
 }
 
@@ -55,11 +40,6 @@ func New(cfg config.Config, logger *slog.Logger) (*Server, error) {
 	}
 	if err := cfg.Validate(); err != nil {
 		return nil, fmt.Errorf("server: config: %w", err)
-	}
-
-	tpl, err := loadTemplates(cfg.TemplateDir)
-	if err != nil {
-		return nil, fmt.Errorf("server: templates: %w", err)
 	}
 
 	st, err := store.New(cfg.StoreFile)
@@ -76,7 +56,7 @@ func New(cfg config.Config, logger *slog.Logger) (*Server, error) {
 		IdleTimeout:       2 * time.Minute,
 	}
 
-	s := &Server{cfg: cfg, logger: logger, srv: srv, tpl: tpl, store: st}
+	s := &Server{cfg: cfg, logger: logger, srv: srv, store: st}
 	// Assign the router before returning so Start never serves an empty mux.
 	s.srv.Handler = s.buildHandler()
 
@@ -218,32 +198,11 @@ func chain(h http.Handler, m ...func(http.Handler) http.Handler) http.Handler {
 func (s *Server) handleIndex(w http.ResponseWriter, _ *http.Request) {
 	groups := bookmark.GroupByCategory(s.store.All())
 
-	data := struct {
-		Version    string
-		GoVersion  string
-		Groups     []bookmark.Grouped
-		Categories []string
-	}{
-		Version:    s.cfg.Version,
-		GoVersion:  runtime.Version(),
-		Groups:     groups,
-		Categories: categories(groups),
-	}
-
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := s.tpl.ExecuteTemplate(w, "index.html", data); err != nil {
+	if err := Index(s.cfg.Version, runtime.Version(), groups).Render(context.Background(), w); err != nil {
 		s.logger.Error("template render", "error", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 	}
-}
-
-// categories returns the category names of the groups, for the navigation.
-func categories(groups []bookmark.Grouped) []string {
-	out := make([]string, 0, len(groups))
-	for _, g := range groups {
-		out = append(out, g.Category)
-	}
-	return out
 }
 
 func (s *Server) handleListBookmarks(w http.ResponseWriter, _ *http.Request) {
@@ -278,11 +237,8 @@ type adminData struct {
 
 // renderAdmin renders the admin page.
 func (s *Server) renderAdmin(w http.ResponseWriter, d adminData) {
-	d.Version = s.cfg.Version
-	d.GoVersion = runtime.Version()
-
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	if err := s.tpl.ExecuteTemplate(w, "admin.html", d); err != nil {
+	if err := Admin(s.cfg.Version, runtime.Version(), d.Bookmarks, d.EditID, d.Error).Render(context.Background(), w); err != nil {
 		s.logger.Error("template render", "error", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
 	}
@@ -434,43 +390,6 @@ func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
 }
 
 // --- helpers ---
-
-// loadTemplates parses the HTML templates from the given directory.
-//
-// Templates are read from disk at startup rather than being embedded in the
-// binary, so updates to the templates are picked up on restart.
-func loadTemplates(root string) (*template.Template, error) {
-	if root == "" {
-		root = defaultTemplateDir()
-	}
-
-	pattern := filepath.Join(root, "*.html")
-
-	matches, err := filepath.Glob(pattern)
-	if err != nil {
-		return nil, fmt.Errorf("glob %s: %w", pattern, err)
-	}
-	if len(matches) == 0 {
-		return nil, fmt.Errorf("no templates matched %s", pattern)
-	}
-
-	tpl := template.New("").Funcs(template.FuncMap{
-		"lower": strings.ToLower,
-		"upper": strings.ToUpper,
-	})
-
-	disk := os.DirFS(root)
-	for _, match := range matches {
-		rel, err := filepath.Rel(root, match)
-		if err != nil {
-			return nil, fmt.Errorf("template path %s: %w", match, err)
-		}
-		if _, err := tpl.ParseFS(disk, rel); err != nil {
-			return nil, fmt.Errorf("parse %s: %w", rel, err)
-		}
-	}
-	return tpl, nil
-}
 
 func writeJSON(w http.ResponseWriter, code int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
