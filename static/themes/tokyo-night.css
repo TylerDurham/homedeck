@@ -1,0 +1,10 @@
+/* Tokyo Night - Dark theme */
+:root[data-theme="tokyo-night"] {
+  --bg: #1a1b26;
+  --fg: #c0caf5;
+  --muted: #565f89;
+  --accent: #7aa2f7;
+  --card: #24283b;
+  --card-hover: #414868;
+  --border: #3b4261;
+}
