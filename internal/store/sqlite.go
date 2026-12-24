@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -10,13 +11,15 @@ import (
 	"sync"
 
 	"github.com/TylerDurham/homedeck/internal/bookmark"
+	"github.com/TylerDurham/homedeck/internal/db"
 	_ "modernc.org/sqlite"
 )
 
 // SQLiteStore provides a SQLite-backed implementation of bookmark storage.
 type SQLiteStore struct {
-	db    *sql.DB
-	mutex sync.RWMutex
+	db     *sql.DB
+	queries *db.Queries
+	mutex  sync.RWMutex
 }
 
 // NewSQLite opens a SQLite database file and runs migrations.
@@ -31,17 +34,18 @@ func NewSQLite(path string) (*SQLiteStore, error) {
 		return nil, fmt.Errorf("store: create directory: %w", err)
 	}
 
-	db, err := sql.Open("sqlite", path)
+	sqlDB, err := sql.Open("sqlite", path)
 	if err != nil {
 		return nil, fmt.Errorf("store: open sqlite: %w", err)
 	}
 
-	if err := Migrate(db); err != nil {
-		db.Close()
+	if err := Migrate(sqlDB); err != nil {
+		sqlDB.Close()
 		return nil, err
 	}
 
-	return &SQLiteStore{db: db}, nil
+	queries := db.New(sqlDB)
+	return &SQLiteStore{db: sqlDB, queries: queries}, nil
 }
 
 // All returns all bookmarks, ordered for display.
@@ -49,19 +53,22 @@ func (s *SQLiteStore) All() []bookmark.Bookmark {
 	s.mutex.RLock()
 	defer s.mutex.RUnlock()
 
-	rows, err := s.db.Query("SELECT id, url, title, description, icon, category FROM bookmarks ORDER BY title ASC, id ASC")
+	ctx := context.Background()
+	dbBookmarks, err := s.queries.ListBookmarks(ctx)
 	if err != nil {
 		return []bookmark.Bookmark{}
 	}
-	defer rows.Close()
 
-	var bookmarks []bookmark.Bookmark
-	for rows.Next() {
-		var bk bookmark.Bookmark
-		if err := rows.Scan(&bk.ID, &bk.URL, &bk.Title, &bk.Description, &bk.Icon, &bk.Category); err != nil {
-			continue
-		}
-		bookmarks = append(bookmarks, bk)
+	bookmarks := make([]bookmark.Bookmark, 0, len(dbBookmarks))
+	for _, dbBk := range dbBookmarks {
+		bookmarks = append(bookmarks, bookmark.Bookmark{
+			ID:          dbBk.ID,
+			URL:         dbBk.Url,
+			Title:       dbBk.Title,
+			Description: dbBk.Description,
+			Icon:        dbBk.Icon,
+			Category:    dbBk.Category,
+		})
 	}
 
 	return bookmarks
@@ -72,11 +79,8 @@ func (s *SQLiteStore) Get(id string) (bookmark.Bookmark, bool) {
 	s.mutex.RLock()
 	defer s.mutex.RUnlock()
 
-	var bk bookmark.Bookmark
-	err := s.db.QueryRow(
-		"SELECT id, url, title, description, icon, category FROM bookmarks WHERE id = ?",
-		id,
-	).Scan(&bk.ID, &bk.URL, &bk.Title, &bk.Description, &bk.Icon, &bk.Category)
+	ctx := context.Background()
+	dbBk, err := s.queries.GetBookmark(ctx, id)
 
 	if err == sql.ErrNoRows {
 		return bookmark.Bookmark{}, false
@@ -85,7 +89,14 @@ func (s *SQLiteStore) Get(id string) (bookmark.Bookmark, bool) {
 		return bookmark.Bookmark{}, false
 	}
 
-	return bk, true
+	return bookmark.Bookmark{
+		ID:          dbBk.ID,
+		URL:         dbBk.Url,
+		Title:       dbBk.Title,
+		Description: dbBk.Description,
+		Icon:        dbBk.Icon,
+		Category:    dbBk.Category,
+	}, true
 }
 
 // Upsert adds or replaces a bookmark, matching on URL.
@@ -99,19 +110,24 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
+	ctx := context.Background()
+
 	// Check if a bookmark with this URL already exists.
-	var existingID string
-	err := s.db.QueryRow("SELECT id FROM bookmarks WHERE url = ?", bk.URL).Scan(&existingID)
+	existing, err := s.queries.GetBookmarkByURL(ctx, bk.URL)
 
 	if err == sql.ErrNoRows {
 		// New bookmark - generate an ID if not provided.
 		if strings.TrimSpace(bk.ID) == "" {
 			bk.ID = newID()
 		}
-		_, err := s.db.Exec(
-			"INSERT INTO bookmarks (id, url, title, description, icon, category) VALUES (?, ?, ?, ?, ?, ?)",
-			bk.ID, bk.URL, bk.Title, bk.Description, bk.Icon, bk.Category,
-		)
+		err := s.queries.InsertBookmark(ctx, db.InsertBookmarkParams{
+			ID:          bk.ID,
+			Url:         bk.URL,
+			Title:       bk.Title,
+			Description: bk.Description,
+			Icon:        bk.Icon,
+			Category:    bk.Category,
+		})
 		if err != nil {
 			return bookmark.Bookmark{}, fmt.Errorf("store: insert: %w", err)
 		}
@@ -123,12 +139,16 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 	}
 
 	// Existing bookmark - preserve the original ID.
-	bk.ID = existingID
+	bk.ID = existing.ID
 
-	_, err = s.db.Exec(
-		"UPDATE bookmarks SET url = ?, title = ?, description = ?, icon = ?, category = ? WHERE id = ?",
-		bk.URL, bk.Title, bk.Description, bk.Icon, bk.Category, bk.ID,
-	)
+	err = s.queries.UpdateBookmark(ctx, db.UpdateBookmarkParams{
+		Url:         bk.URL,
+		Title:       bk.Title,
+		Description: bk.Description,
+		Icon:        bk.Icon,
+		Category:    bk.Category,
+		ID:          bk.ID,
+	})
 	if err != nil {
 		return bookmark.Bookmark{}, fmt.Errorf("store: update: %w", err)
 	}
@@ -145,14 +165,22 @@ func (s *SQLiteStore) Delete(id string) (bool, error) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
-	res, err := s.db.Exec("DELETE FROM bookmarks WHERE id = ?", id)
+	ctx := context.Background()
+	
+	// Check if the bookmark exists before deleting.
+	_, err := s.queries.GetBookmark(ctx, id)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: check existence: %w", err)
+	}
+
+	// Delete the bookmark.
+	err = s.queries.DeleteBookmark(ctx, id)
 	if err != nil {
 		return false, fmt.Errorf("store: delete: %w", err)
 	}
 
-	n, err := res.RowsAffected()
-	if err != nil {
-		return false, fmt.Errorf("store: delete: %w", err)
-	}
-	return n > 0, nil
+	return true, nil
 }
