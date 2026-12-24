@@ -1,11 +1,12 @@
+/* Default theme: Catppuccin Mocha */
 :root {
-  --bg: #0f172a;
-  --fg: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --card: #1e293b;
-  --card-hover: #263449;
-  --border: #334155;
+  --bg: #1e1e2e;
+  --fg: #cdd6f4;
+  --muted: #a6adc8;
+  --accent: #89b4fa;
+  --card: #181825;
+  --card-hover: #313244;
+  --border: #45475a;
 }
 
 * {
@@ -64,6 +65,33 @@ a:hover {
   font-weight: 600;
   font-size: 1.25rem;
   letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.theme-switcher select {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.theme-switcher select:hover {
+  background: var(--card-hover);
+  border-color: var(--accent);
+}
+
+.theme-switcher select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 main {
