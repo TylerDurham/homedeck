@@ -1,0 +1,10 @@
+/* Ayu Dark - Dark theme with warm orange/amber accents */
+:root[data-theme="ayu-dark"] {
+  --bg: #0b0e14;
+  --fg: #bfbdb6;
+  --muted: #8a9199;
+  --accent: #ff8f40;
+  --card: #11151c;
+  --card-hover: #1c222c;
+  --border: #1c222c;
+}
