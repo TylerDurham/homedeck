@@ -22,7 +22,7 @@ type Config struct {
 	StaticDir string
 	// TemplateDir is the directory containing HTML templates.
 	TemplateDir string
-	// StoreFile is the path of the JSON file holding bookmarks.
+	// StoreFile is the path of the SQLite database holding bookmarks.
 	StoreFile string
 
 	// Version and GitCommit are resolved from the build via ldflags.
@@ -37,7 +37,7 @@ func Default() Config {
 		Port:      envInt("HOMEDECK_PORT", 8080),
 		LogLevel:  envStr("HOMEDECK_LOG_LEVEL", "info"),
 		StaticDir: envStr("HOMEDECK_STATIC_DIR", "./static"),
-		StoreFile: envStr("HOMEDECK_STORE_FILE", "./data/bookmarks.json"),
+		StoreFile: envStr("HOMEDECK_STORE_FILE", "./data/bookmarks.db"),
 	}
 }
 

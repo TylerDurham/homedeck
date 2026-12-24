@@ -25,11 +25,26 @@ The server exposes:
 | Route     | Description             |
 | --------- | ----------------------- |
 | `GET /`   | HTML index page          |
+| `GET /admin` | HTML admin page        |
+| `POST /admin/bookmarks` | Add a bookmark |
+| `POST /admin/bookmarks/{id}` | Update a bookmark |
+| `POST /admin/bookmarks/{id}/delete` | Delete a bookmark |
 | `GET /api/v1/bookmarks`      | List bookmarks  |
 | `GET /api/v1/bookmarks/{id}` | Fetch one      |
 | `GET /healthz`  | Liveness check    |
 | `GET /readyz`   | Readiness check   |
 | `GET /version`  | Build info        |
+
+## Admin
+
+`/admin` is a form-driven page for managing bookmarks: it lists every stored
+bookmark with an edit and a delete control, plus a form for adding a new one.
+Submitting a form redirects back to `/admin` (303), so a refresh never resubmits
+it.
+
+Clicking **Edit** re-renders the page with that row's form expanded
+(`?edit=<id>`). A bookmark that fails validation is reported on the page
+instead of being stored.
 
 ## Bookmarks
 

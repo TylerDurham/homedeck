@@ -1,0 +1,131 @@
+{{/* internal/server/templates/admin.html */}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>homedeck | admin</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">homedeck</span>
+    <span class="nav">
+      <a href="/">Bookmarks</a>
+      <span class="muted small">v{{ .Version }}</span>
+    </span>
+  </header>
+
+  <main>
+    <h1 class="page-title">Manage bookmarks</h1>
+
+    {{if .Error}}
+    <p class="flash flash-error">{{ .Error }}</p>
+    {{end}}
+
+    <section>
+      <h2 class="group-title">Existing ({{ len .Bookmarks }})</h2>
+
+      {{if .Bookmarks}}
+      <ul class="admin-list">
+        {{range .Bookmarks}}
+        <li class="admin-row">
+          {{if eq .ID $.EditID}}
+          {{/* This row is being edited: show a form instead of its details. */}}
+          <form class="admin-form inline-form" method="post" action="/admin/bookmarks/{{ .ID }}">
+            <div class="admin-form-fields">
+              <div class="field field-wide">
+                <label for="url-{{ .ID }}">URL</label>
+                <input id="url-{{ .ID }}" type="url" name="url" value="{{ .URL }}" required>
+              </div>
+              <div class="field">
+                <label for="title-{{ .ID }}">Title</label>
+                <input id="title-{{ .ID }}" type="text" name="title" value="{{ .Title }}" required>
+              </div>
+              <div class="field">
+                <label for="category-{{ .ID }}">Category</label>
+                <input id="category-{{ .ID }}" type="text" name="category" value="{{ .Category }}">
+              </div>
+              <div class="field">
+                <label for="icon-{{ .ID }}">Icon</label>
+                <input id="icon-{{ .ID }}" type="text" name="icon" value="{{ .Icon }}" placeholder="icon.png">
+              </div>
+              <div class="field field-wide">
+                <label for="desc-{{ .ID }}">Description</label>
+                <textarea id="desc-{{ .ID }}" name="description" rows="2">{{ .Description }}</textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Save</button>
+              <a class="btn" href="/admin">Cancel</a>
+            </div>
+          </form>
+          {{else}}
+          <span class="icon">
+            <img src="{{ .IconPath }}" alt="" width="32" height="32">
+          </span>
+          <span class="text">
+            <span class="title">{{ .Title }}</span>
+            <span class="desc">
+              <a href="{{ .URL }}" rel="noopener noreferrer" target="_blank">{{ .URL }}</a>
+            </span>
+            {{if .Description}}
+            <span class="desc">{{ .Description }}</span>
+            {{end}}
+          </span>
+          <span class="muted small">{{ .Category }}</span>
+          <span class="row-actions">
+            <a class="btn" href="/admin?edit={{ .ID }}">Edit</a>
+            <form method="post" action="/admin/bookmarks/{{ .ID }}/delete">
+              <button class="btn btn-danger" type="submit">Delete</button>
+            </form>
+          </span>
+          {{end}}
+        </li>
+        {{end}}
+      </ul>
+      {{else}}
+      <p class="empty">No bookmarks yet. Add the first one below.</p>
+      {{end}}
+    </section>
+
+    <section>
+      <h2 class="group-title">Add a bookmark</h2>
+      <form class="admin-form" method="post" action="/admin/bookmarks">
+        <div class="admin-form-fields">
+          <div class="field field-wide">
+            <label for="new-url">URL</label>
+            <input id="new-url" type="url" name="url" placeholder="https://example.com" required>
+          </div>
+          <div class="field">
+            <label for="new-title">Title</label>
+            <input id="new-title" type="text" name="title" required>
+          </div>
+          <div class="field">
+            <label for="new-category">Category</label>
+            <input id="new-category" type="text" name="category">
+          </div>
+          <div class="field">
+            <label for="new-icon">Icon</label>
+            <input id="new-icon" type="text" name="icon" placeholder="icon.png">
+          </div>
+          <div class="field field-wide">
+            <label for="new-description">Description</label>
+            <textarea id="new-description" name="description" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Add bookmark</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p class="muted small">
+      Go {{ .GoVersion }} &middot;
+      <a href="/">Back to bookmarks</a>
+    </p>
+  </footer>
+</body>
+</html>
