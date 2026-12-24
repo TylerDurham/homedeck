@@ -7,6 +7,7 @@ templ Layout(title, version, goVersion string) {
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ title }</title>
+      <link rel="icon" href="/static/images/favicon.ico"/>
 			<link rel="stylesheet" href="/static/css/app.css"/>
 		</head>
 		<body>
@@ -17,7 +18,10 @@ templ Layout(title, version, goVersion string) {
 
 templ header(version string) {
 	<header class="topbar">
-		<span class="brand">homedeck</span>
+		<div class="brand-wrap">
+			<img src="/static/images/homedeck.svg" alt="homedeck logo"/>
+			<span class="brand">homedeck</span>
+		</div>
 		<span class="nav">
 			{ children... }
 			<span class="muted small">v{ version }</span>
