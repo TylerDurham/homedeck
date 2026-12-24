@@ -193,6 +193,58 @@ func TestGetMissing(t *testing.T) {
 	}
 }
 
+func TestDelete(t *testing.T) {
+	st := tempSQLiteStore(t)
+
+	bk, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"})
+	if err != nil {
+		t.Fatalf("Upsert: %v", err)
+	}
+
+	deleted, err := st.Delete(bk.ID)
+	if err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if !deleted {
+		t.Fatal("expected the bookmark to be deleted")
+	}
+
+	if got := st.All(); len(got) != 0 {
+		t.Fatalf("expected no bookmarks left, got %d", len(got))
+	}
+}
+
+func TestDeleteMissing(t *testing.T) {
+	st := tempSQLiteStore(t)
+
+	deleted, err := st.Delete("nonexistent")
+	if err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if deleted {
+		t.Fatal("expected false for a missing bookmark")
+	}
+}
+
+func TestDeleteEmptyID(t *testing.T) {
+	st := tempSQLiteStore(t)
+
+	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
+		t.Fatalf("Upsert: %v", err)
+	}
+
+	deleted, err := st.Delete("")
+	if err != nil {
+		t.Fatalf("Delete: %v", err)
+	}
+	if deleted {
+		t.Fatal("expected false for an empty ID")
+	}
+	if got := len(st.All()); got != 1 {
+		t.Fatalf("expected the bookmark to be kept, got %d", got)
+	}
+}
+
 func TestAllReturnsACopy(t *testing.T) {
 	st := tempSQLiteStore(t)
 

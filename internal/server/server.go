@@ -92,6 +92,11 @@ func (s *Server) buildHandler() http.Handler {
 	mux.HandleFunc("GET /readyz", s.handleReady)
 	mux.HandleFunc("GET /version", s.handleVersion)
 
+	// Admin UI for managing bookmarks.
+	mux.HandleFunc("GET /admin", s.handleAdmin)
+	mux.HandleFunc("POST /admin/bookmarks", s.handleCreateBookmark)
+	mux.HandleFunc("POST /admin/bookmarks/", s.handleAdminBookmark)
+
 	// JSON API for bookmarks.
 	mux.HandleFunc("GET /api/v1/bookmarks", s.handleListBookmarks)
 	mux.HandleFunc("GET /api/v1/bookmarks/", s.handleGetBookmark)
@@ -259,6 +264,157 @@ func (s *Server) handleGetBookmark(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, map[string]any{"bookmark": bk})
+}
+
+// adminData is the view model shared by the admin page renders.
+type adminData struct {
+	Version   string
+	GoVersion string
+	Bookmarks []bookmark.Bookmark
+	// EditID is the ID of the bookmark whose inline edit form is expanded.
+	EditID string
+	Error  string
+}
+
+// renderAdmin renders the admin page.
+func (s *Server) renderAdmin(w http.ResponseWriter, d adminData) {
+	d.Version = s.cfg.Version
+	d.GoVersion = runtime.Version()
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := s.tpl.ExecuteTemplate(w, "admin.html", d); err != nil {
+		s.logger.Error("template render", "error", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+	}
+}
+
+// bookmarkForm is the shape of the admin forms, shared by create and update.
+type bookmarkForm struct {
+	URL         string
+	Title       string
+	Description string
+	Icon        string
+	Category    string
+}
+
+func (s *Server) handleAdmin(w http.ResponseWriter, r *http.Request) {
+	all := s.store.All()
+	bookmark.Sort(all)
+
+	d := adminData{Bookmarks: all, EditID: r.URL.Query().Get("edit")}
+	s.renderAdmin(w, d)
+}
+
+// handleCreateBookmark adds a new bookmark from the admin form.
+func (s *Server) handleCreateBookmark(w http.ResponseWriter, r *http.Request) {
+	f, ok := s.parseBookmarkForm(w, r)
+	if !ok {
+		return
+	}
+
+	if _, err := s.store.Upsert(f.toBookmark()); err != nil {
+		s.logger.Warn("admin create bookmark", "error", err)
+		s.renderAdminError(w, fmt.Sprintf("could not add bookmark: %v", err))
+		return
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+// handleAdminBookmark dispatches the POST routes under /admin/bookmarks/,
+// which are the update and delete routes for a single bookmark.
+func (s *Server) handleAdminBookmark(w http.ResponseWriter, r *http.Request) {
+	rest := strings.TrimPrefix(r.URL.Path, "/admin/bookmarks/")
+	if rest == "" || rest == r.URL.Path {
+		http.NotFound(w, r)
+		return
+	}
+
+	id, action, found := strings.Cut(rest, "/")
+	if id == "" {
+		http.NotFound(w, r)
+		return
+	}
+	if !found {
+		action = ""
+	}
+
+	switch action {
+	case "":
+		s.handleUpdateBookmark(w, r, id)
+	case "delete":
+		s.handleDeleteBookmark(w, r, id)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+// handleUpdateBookmark applies the admin form to an existing bookmark.
+func (s *Server) handleUpdateBookmark(w http.ResponseWriter, r *http.Request, id string) {
+	f, ok := s.parseBookmarkForm(w, r)
+	if !ok {
+		return
+	}
+
+	bk := f.toBookmark()
+	bk.ID = id
+
+	if _, err := s.store.Upsert(bk); err != nil {
+		s.logger.Warn("admin update bookmark", "error", err)
+		s.renderAdminError(w, fmt.Sprintf("could not update bookmark: %v", err))
+		return
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+// handleDeleteBookmark removes a bookmark.
+func (s *Server) handleDeleteBookmark(w http.ResponseWriter, r *http.Request, id string) {
+	deleted, err := s.store.Delete(id)
+	if err != nil {
+		s.logger.Warn("admin delete bookmark", "error", err)
+		http.Error(w, "could not delete bookmark", http.StatusInternalServerError)
+		return
+	}
+	if !deleted {
+		http.NotFound(w, r)
+		return
+	}
+
+	http.Redirect(w, r, "/admin", http.StatusSeeOther)
+}
+
+// parseBookmarkForm reads a submitted admin form, reporting whether the request
+// was usable. A false return already writes a response to w.
+func (s *Server) parseBookmarkForm(w http.ResponseWriter, r *http.Request) (bookmarkForm, bool) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "could not read the submitted form", http.StatusBadRequest)
+		return bookmarkForm{}, false
+	}
+
+	return bookmarkForm{
+		URL:         strings.TrimSpace(r.PostFormValue("url")),
+		Title:       strings.TrimSpace(r.PostFormValue("title")),
+		Description: strings.TrimSpace(r.PostFormValue("description")),
+		Icon:        strings.TrimSpace(r.PostFormValue("icon")),
+		Category:    r.PostFormValue("category"),
+	}, true
+}
+
+// toBookmark converts the form into a bookmark ready to be stored.
+func (f bookmarkForm) toBookmark() bookmark.Bookmark {
+	return bookmark.Bookmark{
+		URL:         f.URL,
+		Title:       f.Title,
+		Description: f.Description,
+		Icon:        f.Icon,
+		Category:    f.Category,
+	}
+}
+
+// renderAdminError re-renders the admin page with an error banner.
+func (s *Server) renderAdminError(w http.ResponseWriter, msg string) {
+	s.renderAdmin(w, adminData{Bookmarks: s.store.All(), Error: msg})
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, _ *http.Request) {

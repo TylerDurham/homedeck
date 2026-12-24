@@ -12,6 +12,9 @@ type Store interface {
 	Get(id string) (bookmark.Bookmark, bool)
 	// Upsert adds or replaces a bookmark, matching on URL.
 	Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error)
+	// Delete removes the bookmark with the given ID, reporting whether it was
+	// found.
+	Delete(id string) (bool, error)
 }
 
 // New creates a Store backed by a SQLite database.

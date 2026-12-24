@@ -135,3 +135,24 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 
 	return bk, nil
 }
+
+// Delete removes the bookmark with the given ID, reporting whether it was found.
+func (s *SQLiteStore) Delete(id string) (bool, error) {
+	if strings.TrimSpace(id) == "" {
+		return false, nil
+	}
+
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	res, err := s.db.Exec("DELETE FROM bookmarks WHERE id = ?", id)
+	if err != nil {
+		return false, fmt.Errorf("store: delete: %w", err)
+	}
+
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("store: delete: %w", err)
+	}
+	return n > 0, nil
+}
