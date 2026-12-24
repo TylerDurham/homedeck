@@ -83,6 +83,7 @@ func newServeCmd() *cobra.Command {
 	flags.StringVar(&cfg.LogLevel, "log-level", cfg.LogLevel, "Log level (debug, info, warn, error)")
 	flags.StringVar(&cfg.StaticDir, "static-dir", cfg.StaticDir, "Directory of static assets")
 	flags.StringVar(&cfg.StoreFile, "store-file", cfg.StoreFile, "Path of the bookmark store")
+	flags.StringVar(&cfg.StoreDriver, "store-driver", cfg.StoreDriver, "Store driver (json, sqlite). If empty, inferred from file extension")
 
 	return cmd
 }

@@ -10,26 +10,26 @@ import (
 	"github.com/TylerDurham/homedeck/internal/bookmark"
 )
 
-func tempStore(t *testing.T) *Store {
+func tempJSONStore(t *testing.T) *JSONStore {
 	t.Helper()
 
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	return st
 }
 
 func TestNewMissingPath(t *testing.T) {
-	if _, err := New(""); err == nil {
+	if _, err := NewJSON(""); err == nil {
 		t.Fatal("expected an error for an empty path")
 	}
 }
 
 func TestLoadMissingFile(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	if got := st.All(); len(got) != 0 {
 		t.Fatalf("expected no bookmarks, got %d", len(got))
@@ -37,7 +37,7 @@ func TestLoadMissingFile(t *testing.T) {
 }
 
 func TestUpsertAndGet(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	bk, err := st.Upsert(bookmark.Bookmark{
 		URL:   "https://example.com",
@@ -61,7 +61,7 @@ func TestUpsertAndGet(t *testing.T) {
 }
 
 func TestUpsertReplacesOnURL(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "First", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -85,7 +85,7 @@ func TestUpsertReplacesOnURL(t *testing.T) {
 }
 
 func TestUpsertRejectsInvalid(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	tests := []struct {
 		name string
@@ -110,18 +110,18 @@ func TestUpsertRejectsInvalid(t *testing.T) {
 func TestPersistence(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Persisted", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
 	}
 
 	// A second store over the same file must see the written data.
-	reloaded, err := New(path)
+	reloaded, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	got := reloaded.All()
@@ -137,9 +137,9 @@ func TestWriteCreatesFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "nested", "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Test", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -158,7 +158,7 @@ func TestWriteCreatesFile(t *testing.T) {
 }
 
 func TestStoreIsExclusive(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	const n = 50
 	var wg sync.WaitGroup
@@ -186,7 +186,7 @@ func TestStoreIsExclusive(t *testing.T) {
 }
 
 func TestGetMissing(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	if _, ok := st.Get("nonexistent"); ok {
 		t.Fatal("expected false for a missing bookmark")
@@ -194,7 +194,7 @@ func TestGetMissing(t *testing.T) {
 }
 
 func TestAllReturnsACopy(t *testing.T) {
-	st := tempStore(t)
+	st := tempJSONStore(t)
 
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Original", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)

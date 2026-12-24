@@ -1,8 +1,8 @@
-// Package store persists bookmarks to a JSON file on disk.
+// Package store persists bookmarks to disk.
 //
-// The store is intentionally simple: a single JSON document guarded by a
-// mutex, written atomically via a temp file and rename. That keeps the
-// implementation dependency-free and easy to replace with a database later.
+// Two backends are supported: a simple JSON file (the default) and SQLite.
+// Both implement the Store interface, so the rest of the application can use
+// either one interchangeably.
 package store
 
 import (
@@ -20,13 +20,13 @@ import (
 	"github.com/TylerDurham/homedeck/internal/bookmark"
 )
 
-// Store holds bookmarks and persists them to a JSON file.
+// JSONStore holds bookmarks and persists them to a JSON file.
 //
 // The file is the source of truth. A cached copy is kept in memory, but the
 // cache is revalidated against the file on each read, so an external edit
 // (for example saving data/bookmarks.json by hand) is picked up on the next
 // request without a restart.
-type Store struct {
+type JSONStore struct {
 	mutex      sync.RWMutex
 	bookmarks  []bookmark.Bookmark
 	filePath   string
@@ -40,12 +40,12 @@ type Store struct {
 	size    int64
 }
 
-// Option customizes a Store during construction.
-type Option func(*Store)
+// Option customizes a JSONStore during construction.
+type Option func(*JSONStore)
 
 // WithFile sets the path of the JSON file.
 func WithFile(filePath string) Option {
-	return func(s *Store) {
+	return func(s *JSONStore) {
 		if filePath != "" {
 			s.filePath = filePath
 		}
@@ -55,15 +55,15 @@ func WithFile(filePath string) Option {
 // WithLegacyFile adds a legacy file path consulted on startup when the
 // primary file does not exist yet.
 func WithLegacyFile(legacyPath string) Option {
-	return func(s *Store) {
+	return func(s *JSONStore) {
 		if legacyPath != "" {
 			s.legacyFile = legacyPath
 		}
 	}
 }
 
-// New constructs a Store and loads any existing bookmarks.
-func New(filePath string, opts ...Option) (*Store, error) {
+// NewJSON constructs a JSONStore and loads any existing bookmarks.
+func NewJSON(filePath string, opts ...Option) (*JSONStore, error) {
 	if filePath == "" {
 		return nil, errors.New("store: file path is required")
 	}
@@ -77,7 +77,7 @@ func New(filePath string, opts ...Option) (*Store, error) {
 		return nil, fmt.Errorf("store: make dirs: %w", err)
 	}
 
-	s := &Store{filePath: absPath, logger: slog.New(slog.NewJSONHandler(os.Stdout, nil))}
+	s := &JSONStore{filePath: absPath, logger: slog.New(slog.NewJSONHandler(os.Stdout, nil))}
 
 	for _, opt := range opts {
 		opt(s)
@@ -103,7 +103,7 @@ func New(filePath string, opts ...Option) (*Store, error) {
 //
 // The on-disk file is revalidated first, so an edit made outside the process
 // is visible on the next read.
-func (s *Store) All() []bookmark.Bookmark {
+func (s *JSONStore) All() []bookmark.Bookmark {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
@@ -119,7 +119,7 @@ func (s *Store) All() []bookmark.Bookmark {
 }
 
 // Get returns a bookmark by ID, reporting whether it was found.
-func (s *Store) Get(id string) (bookmark.Bookmark, bool) {
+func (s *JSONStore) Get(id string) (bookmark.Bookmark, bool) {
 	s.mutex.Lock()
 	defer s.mutex.Unlock()
 
@@ -142,7 +142,7 @@ func (s *Store) Get(id string) (bookmark.Bookmark, bool) {
 //
 // The category is canonicalized before it is stored, so "Media", "media" and
 // " media " are one group rather than three.
-func (s *Store) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
+func (s *JSONStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 	if err := bk.Validate(); err != nil {
 		return bookmark.Bookmark{}, fmt.Errorf("store: upsert: %w", err)
 	}
@@ -181,7 +181,7 @@ func (s *Store) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 // The caller must hold the write lock. Callers that only read should use
 // reloadIfChanged under the same lock, since the cached slice is mutated in
 // place.
-func (s *Store) reloadIfChanged() error {
+func (s *JSONStore) reloadIfChanged() error {
 	fi, err := os.Stat(s.filePath)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -243,7 +243,7 @@ func readBookmarkFile(path string) ([]bookmark.Bookmark, error) {
 //
 // The document is written to a uniquely named temp file and then renamed into
 // place, so a crash mid-write can never leave a truncated file behind.
-func (s *Store) flush() error {
+func (s *JSONStore) flush() error {
 	if s.filePath == "" {
 		return errors.New("store: no file path")
 	}

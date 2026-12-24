@@ -42,7 +42,7 @@ type Server struct {
 	logger *slog.Logger
 	srv    *http.Server
 	tpl    *template.Template
-	store  *store.Store
+	store  store.Store
 }
 
 // New constructs a Server from the supplied configuration without starting it.
@@ -62,7 +62,7 @@ func New(cfg config.Config, logger *slog.Logger) (*Server, error) {
 		return nil, fmt.Errorf("server: templates: %w", err)
 	}
 
-	st, err := store.New(cfg.StoreFile)
+	st, err := store.New(cfg.StoreFile, store.WithDriver(cfg.StoreDriver))
 	if err != nil {
 		return nil, fmt.Errorf("server: store: %w", err)
 	}

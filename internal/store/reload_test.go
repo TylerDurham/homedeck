@@ -29,9 +29,9 @@ func writeRaw(t *testing.T, path, body string) {
 func TestAllPicksUpExternalEdit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if got := st.All(); len(got) != 0 {
 		t.Fatalf("expected no bookmarks, got %d", len(got))
@@ -53,9 +53,9 @@ func TestAllPicksUpExternalEdit(t *testing.T) {
 func TestAllPicksUpExternalDelete(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -72,9 +72,9 @@ func TestAllPicksUpExternalDelete(t *testing.T) {
 func TestAllRecoversFromMissingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -93,9 +93,9 @@ func TestAllRecoversFromMissingFile(t *testing.T) {
 func TestAllIgnoresInvalidJSON(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -116,9 +116,9 @@ func TestAllIgnoresInvalidJSON(t *testing.T) {
 func TestAllSortsAfterReload(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	// Written out of order on disk; the store must sort on read.
@@ -139,9 +139,9 @@ func TestAllSortsAfterReload(t *testing.T) {
 func TestEmptyFileIsNotAnError(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	// An empty file is a valid, empty board.
@@ -155,9 +155,9 @@ func TestEmptyFileIsNotAnError(t *testing.T) {
 func TestGetSeesExternalEdit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	writeRaw(t, path, `[
@@ -176,9 +176,9 @@ func TestGetSeesExternalEdit(t *testing.T) {
 func TestWriteIsReflectedOnNextRead(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
@@ -196,9 +196,9 @@ func TestWriteIsReflectedOnNextRead(t *testing.T) {
 func TestExternalEditDoesNotDuplicate(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	writeRaw(t, path, `[
@@ -223,9 +223,9 @@ func TestLegacyFileIsIgnored(t *testing.T) {
 		{"id":"legacy","url":"https://legacy.example","title":"Legacy","icon":"icon.png"}
 	]`)
 
-	st, err := New(primary, WithLegacyFile(legacy))
+	st, err := NewJSON(primary, WithLegacyFile(legacy))
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	// The legacy file is only a fallback when the primary is missing.
@@ -239,9 +239,9 @@ func TestStoreDoesNotLeakTempFiles(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 	if _, err := st.Upsert(bookmark.Bookmark{URL: "https://example.com", Title: "Example", Icon: "icon.png"}); err != nil {
 		t.Fatalf("Upsert: %v", err)
@@ -262,9 +262,9 @@ func TestStoreDoesNotLeakTempFiles(t *testing.T) {
 func TestRoundTripPreservesAllFields(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "bookmarks.json")
 
-	st, err := New(path)
+	st, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	in := bookmark.Bookmark{
@@ -282,9 +282,9 @@ func TestRoundTripPreservesAllFields(t *testing.T) {
 		t.Fatal("expected an ID to be assigned")
 	}
 
-	reloaded, err := New(path)
+	reloaded, err := NewJSON(path)
 	if err != nil {
-		t.Fatalf("New: %v", err)
+		t.Fatalf("NewJSON: %v", err)
 	}
 
 	got, ok := reloaded.Get(out.ID)
