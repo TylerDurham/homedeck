@@ -23,6 +23,12 @@ store_file := "data/bookmarks.json"
 # Where backups are written
 backup_dir := "data/backups"
 
+# Where the SQLite database lives
+sqlite_db := "data/bookmarks.db"
+
+# Name of the migration binary
+migrate_bin := "migrate"
+
 # --- building ---
 
 # Build the binary into bin/
@@ -59,6 +65,14 @@ run:
 # Run the server with hot reload via air
 dev:
     air
+
+# Build and run the JSON-to-SQLite migration
+migrate:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "{{bin_dir}}"
+    go build -trimpath -o "{{bin_dir}}/{{migrate_bin}}" ./cmd/migrate
+    "{{bin_dir}}/{{migrate_bin}}" --from "{{store_file}}" --to "{{sqlite_db}}"
 
 # --- quality ---
 
@@ -103,7 +117,7 @@ clean:
 #
 # This never touches data/, which holds the bookmark store.
 clean-all:
-    rm -rf "{{bin_dir}}" tmp
+    rm -rf "{{bin_dir}}" tmp data/*.db
 
 # --- data safety ---
 
