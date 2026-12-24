@@ -13,6 +13,7 @@ templ Layout(title, version, goVersion string) {
 			<link rel="stylesheet" href="/static/themes/frappe.css"/>
 			<link rel="stylesheet" href="/static/themes/macchiato.css"/>
 			<link rel="stylesheet" href="/static/themes/mocha.css"/>
+			<link rel="stylesheet" href="/static/themes/tokyo-night.css"/>
 		</head>
 		<body>
 			{ children... }
@@ -35,6 +36,7 @@ templ header(version string) {
 					<option value="frappe">Frappe</option>
 					<option value="macchiato">Macchiato</option>
 					<option value="mocha" selected>Mocha</option>
+					<option value="tokyo-night">Tokyo Night</option>
 				</select>
 			</div>
 			<span class="muted small">v{ version }</span>
