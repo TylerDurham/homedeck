@@ -4,7 +4,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/TylerDurham/homedeck/internal/bookmark"
 	_ "modernc.org/sqlite"
@@ -12,13 +15,20 @@ import (
 
 // SQLiteStore provides a SQLite-backed implementation of bookmark storage.
 type SQLiteStore struct {
-	db *sql.DB
+	db    *sql.DB
+	mutex sync.RWMutex
 }
 
 // NewSQLite opens a SQLite database file and runs migrations.
 func NewSQLite(path string) (*SQLiteStore, error) {
 	if path == "" {
 		return nil, errors.New("store: file path is required")
+	}
+
+	// Ensure the directory exists.
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, fmt.Errorf("store: create directory: %w", err)
 	}
 
 	db, err := sql.Open("sqlite", path)
@@ -36,6 +46,9 @@ func NewSQLite(path string) (*SQLiteStore, error) {
 
 // All returns all bookmarks, ordered for display.
 func (s *SQLiteStore) All() []bookmark.Bookmark {
+	s.mutex.RLock()
+	defer s.mutex.RUnlock()
+
 	rows, err := s.db.Query("SELECT id, url, title, description, icon, category FROM bookmarks ORDER BY title ASC, id ASC")
 	if err != nil {
 		return []bookmark.Bookmark{}
@@ -56,6 +69,9 @@ func (s *SQLiteStore) All() []bookmark.Bookmark {
 
 // Get returns a bookmark by ID, reporting whether it was found.
 func (s *SQLiteStore) Get(id string) (bookmark.Bookmark, bool) {
+	s.mutex.RLock()
+	defer s.mutex.RUnlock()
+
 	var bk bookmark.Bookmark
 	err := s.db.QueryRow(
 		"SELECT id, url, title, description, icon, category FROM bookmarks WHERE id = ?",
@@ -79,6 +95,9 @@ func (s *SQLiteStore) Upsert(bk bookmark.Bookmark) (bookmark.Bookmark, error) {
 	}
 
 	bk.Category = bookmark.NormalizeCategory(bk.Category)
+
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
 
 	// Check if a bookmark with this URL already exists.
 	var existingID string

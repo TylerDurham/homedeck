@@ -22,11 +22,8 @@ type Config struct {
 	StaticDir string
 	// TemplateDir is the directory containing HTML templates.
 	TemplateDir string
-	// StoreFile is the path of the file holding bookmarks.
+	// StoreFile is the path of the SQLite database holding bookmarks.
 	StoreFile string
-	// StoreDriver selects the store backend: "json" or "sqlite".
-	// When empty, the driver is inferred from the StoreFile extension.
-	StoreDriver string
 
 	// Version and GitCommit are resolved from the build via ldflags.
 	Version   string
@@ -40,7 +37,7 @@ func Default() Config {
 		Port:      envInt("HOMEDECK_PORT", 8080),
 		LogLevel:  envStr("HOMEDECK_LOG_LEVEL", "info"),
 		StaticDir: envStr("HOMEDECK_STATIC_DIR", "./static"),
-		StoreFile: envStr("HOMEDECK_STORE_FILE", "./data/bookmarks.json"),
+		StoreFile: envStr("HOMEDECK_STORE_FILE", "./data/bookmarks.db"),
 	}
 }
 
@@ -62,9 +59,6 @@ func (c Config) Validate() error {
 	case "debug", "info", "warn", "error":
 	default:
 		errs = append(errs, fmt.Sprintf("log level %q is invalid (debug, info, warn, error)", c.LogLevel))
-	}
-	if c.StoreDriver != "" && c.StoreDriver != "json" && c.StoreDriver != "sqlite" {
-		errs = append(errs, fmt.Sprintf("store driver %q is invalid (json, sqlite)", c.StoreDriver))
 	}
 	if len(errs) > 0 {
 		return fmt.Errorf("invalid configuration: %s", strings.Join(errs, "; "))

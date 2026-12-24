@@ -62,7 +62,7 @@ func New(cfg config.Config, logger *slog.Logger) (*Server, error) {
 		return nil, fmt.Errorf("server: templates: %w", err)
 	}
 
-	st, err := store.New(cfg.StoreFile, store.WithDriver(cfg.StoreDriver))
+	st, err := store.New(cfg.StoreFile)
 	if err != nil {
 		return nil, fmt.Errorf("server: store: %w", err)
 	}
