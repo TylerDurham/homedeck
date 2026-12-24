@@ -2,24 +2,41 @@ package server
 
 templ Layout(title, version, goVersion string) {
 	<!DOCTYPE html>
-	<html lang="en">
+	<html lang="en" data-theme="mocha">
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>{ title }</title>
+      <link rel="icon" href="/static/images/favicon.ico"/>
 			<link rel="stylesheet" href="/static/css/app.css"/>
+			<link rel="stylesheet" href="/static/themes/latte.css"/>
+			<link rel="stylesheet" href="/static/themes/frappe.css"/>
+			<link rel="stylesheet" href="/static/themes/macchiato.css"/>
+			<link rel="stylesheet" href="/static/themes/mocha.css"/>
 		</head>
 		<body>
 			{ children... }
+			<script src="/static/js/theme.js"></script>
 		</body>
 	</html>
 }
 
 templ header(version string) {
 	<header class="topbar">
-		<span class="brand">homedeck</span>
+		<div class="brand-wrap">
+			<img src="/static/images/homedeck.svg" alt="homedeck logo"/>
+			<span class="brand">homedeck</span>
+		</div>
 		<span class="nav">
 			{ children... }
+			<div class="theme-switcher">
+				<select id="theme-select" aria-label="Select theme">
+					<option value="latte">Latte</option>
+					<option value="frappe">Frappe</option>
+					<option value="macchiato">Macchiato</option>
+					<option value="mocha" selected>Mocha</option>
+				</select>
+			</div>
 			<span class="muted small">v{ version }</span>
 		</span>
 	</header>
