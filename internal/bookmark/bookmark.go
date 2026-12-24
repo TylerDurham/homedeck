@@ -38,7 +38,13 @@ type Bookmark struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Icon        string `json:"icon"`
-	Category    string `json:"category"`
+	CategoryID  string `json:"category_id"`
+}
+
+// Category is a named grouping for bookmarks.
+type Category struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 // Grouped is one category and the bookmarks that belong to it.
@@ -143,7 +149,7 @@ func Sort(bookmarks []Bookmark) {
 // DefaultCategory when none is set. The returned name is normalized, so
 // "Media" and "media" are one group.
 func CategoryOf(b Bookmark) string {
-	if c := NormalizeCategory(b.Category); c != "" {
+	if c := NormalizeCategory(b.CategoryID); c != "" {
 		return c
 	}
 	return DefaultCategory
@@ -167,7 +173,9 @@ func NormalizeCategory(raw string) string {
 // Within a group, bookmarks keep the order produced by Sort. Groups are ordered
 // alphabetically, except that DefaultCategory is always placed last, so an
 // uncategorized bookmark never interrupts an otherwise named list.
-func GroupByCategory(bookmarks []Bookmark) []Grouped {
+//
+// categoryMap maps category IDs to display names.
+func GroupByCategory(bookmarks []Bookmark, categoryMap map[string]string) []Grouped {
 	sorted := make([]Bookmark, len(bookmarks))
 	copy(sorted, bookmarks)
 	Sort(sorted)
@@ -176,12 +184,20 @@ func GroupByCategory(bookmarks []Bookmark) []Grouped {
 	// "Media" and "media" read as one list.
 	set := make(map[string]bool)
 	for _, b := range sorted {
-		set[CategoryOf(b)] = true
+		catID := b.CategoryID
+		if catID == "" {
+			catID = DefaultCategory
+		}
+		set[catID] = true
 	}
 
 	names := make([]string, 0, len(set))
-	for c := range set {
-		names = append(names, c)
+	for catID := range set {
+		displayName, ok := categoryMap[catID]
+		if !ok {
+			displayName = catID
+		}
+		names = append(names, displayName)
 	}
 	sort.Slice(names, func(i, j int) bool {
 		return strings.ToLower(names[i]) < strings.ToLower(names[j])
@@ -194,10 +210,20 @@ func GroupByCategory(bookmarks []Bookmark) []Grouped {
 	}
 
 	groups := make([]Grouped, 0, len(names))
-	for _, c := range names {
+	for _, displayName := range names {
 		groups = append(groups, Grouped{
-			Category:  c,
-			Bookmarks: filters(sorted, func(b Bookmark) bool { return CategoryOf(b) == c }),
+			Category: displayName,
+			Bookmarks: filters(sorted, func(b Bookmark) bool {
+				catID := b.CategoryID
+				if catID == "" {
+					catID = DefaultCategory
+				}
+				name, ok := categoryMap[catID]
+				if !ok {
+					name = catID
+				}
+				return name == displayName
+			}),
 		})
 	}
 	return groups

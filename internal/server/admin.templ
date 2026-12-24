@@ -37,7 +37,7 @@ templ Admin(version, goVersion string, bookmarks []bookmark.Bookmark, editID, er
 											</div>
 											<div class="field">
 												<label for={ fmt.Sprintf("category-%s", b.ID) }>Category</label>
-												<input id={ fmt.Sprintf("category-%s", b.ID) } type="text" name="category" value={ b.Category }/>
+												<input id={ fmt.Sprintf("category-%s", b.ID) } type="text" name="category" value={ b.CategoryID }/>
 											</div>
 											<div class="field">
 												<label for={ fmt.Sprintf("icon-%s", b.ID) }>Icon</label>
@@ -66,7 +66,7 @@ templ Admin(version, goVersion string, bookmarks []bookmark.Bookmark, editID, er
 											<span class="desc">{ b.Description }</span>
 										}
 									</span>
-									<span class="muted small">{ b.Category }</span>
+									<span class="muted small">{ b.CategoryID }</span>
 									<span class="row-actions">
 										<a class="btn" href={ fmt.Sprintf("/admin?edit=%s", b.ID) }>Edit</a>
 										<form method="post" action={ fmt.Sprintf("/admin/bookmarks/%s/delete", b.ID) }>
