@@ -6,9 +6,9 @@ tmp_dir = "tmp"
 [build]
   # Build the binary into tmp/ so the working tree stays clean.
   bin = "./tmp/main"
-  cmd = "templ generate && go build -o ./tmp/main ./cmd/homedeck"
+  cmd = "templ generate && go build -o ./tmp/main"
   # Start the server after a successful build.
-  entrypoint = ["./tmp/main", "serve", "--host", "0.0.0.0", "--port", "8080"]
+  entrypoint = ["./tmp/main", "serve", "--hostname", "0.0.0.0", "--port", "8080"]
 
   delay = 1500
 

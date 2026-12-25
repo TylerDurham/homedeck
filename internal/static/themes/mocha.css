@@ -1,0 +1,10 @@
+/* Catppuccin Mocha - Dark theme (default) */
+:root[data-theme="mocha"] {
+  --bg: #1e1e2e;
+  --fg: #cdd6f4;
+  --muted: #a6adc8;
+  --accent: #89b4fa;
+  --card: #181825;
+  --card-hover: #313244;
+  --border: #45475a;
+}

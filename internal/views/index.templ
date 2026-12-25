@@ -1,0 +1,19 @@
+
+package views
+
+templ Index(version, goVersion string) {
+	@Layout("homedeck | home", version, goVersion) {
+
+		@header(version) {
+			<a href="/admin">Admin</a>
+		}
+
+		<main>
+    Hi
+		</main>
+
+		@footer(goVersion) {
+			<a href="/api/v1/bookmarks">JSON API</a>
+		}
+	}
+}
