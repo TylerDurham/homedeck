@@ -1,6 +1,21 @@
-# Build the application
-build:
-    go build -o bin/homedeck .
+# Name of the built binary
+bin_name := "homedeck"
+
+# Where the built binary is written
+bin_dir := "bin"
+
+
+# regenerate Go code from .sql and .templ files
+generate:
+    sqlc generate
+    templ generate
+
+# Build the binary into bin/
+build: generate
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p "{{bin_dir}}"
+    CGO_ENABLED=0 go build -trimpath -o "{{bin_dir}}/{{bin_name}}" .
 
 # Run tests
 test:
@@ -54,8 +69,9 @@ dev:
 
 # Install the dev tools used by `just dev`
 dev-tools:
+    go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.32.0
+    go install github.com/a-h/templ/cmd/templ@v0.3.1118
     go install github.com/air-verse/air@latest
-    go install github.com/a-h/templ/cmd/templ@latest
 
 # Update dependencies
 update-deps:

@@ -37,12 +37,12 @@ func (db *DBConfig) Name() string {
 // HomeDeckConfig is the main configuration structure for the HomeDeck application.
 // It contains all configuration sections (web, database, etc.).
 type HomeDeckConfig struct {
-	web WebConfig
+	web *WebConfig
 	db  DBConfig
 }
 
 // Web returns the web server configuration.
-func (c *HomeDeckConfig) Web() WebConfig {
+func (c *HomeDeckConfig) Web() *WebConfig {
 	return c.web
 }
 
@@ -65,7 +65,7 @@ func WithPort(p int) ConfigOption {
 // If no options are provided, the configuration will use all defaults.
 func Default(opts ...ConfigOption) *HomeDeckConfig {
 	c := &HomeDeckConfig{
-		web: WebConfig{
+		web: &WebConfig{
 			port:     DefaultWebPort,
 			hostname: DefaultWebHostName,
 		},

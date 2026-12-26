@@ -4,6 +4,8 @@ package cmd
 
 import (
 	"fmt"
+	"log"
+	"net/http"
 
 	"github.com/TylerDurham/homedeck/internal/config"
 	"github.com/TylerDurham/homedeck/internal/server"
@@ -27,20 +29,22 @@ Examples:
   # Start server on localhost only, port 3000
   homedeck serve --hostname localhost --port 3000`,
 	Run: func(cmd *cobra.Command, args []string) {
-		// Create configuration with the provided flags
-		cfg := config.Default(
-			config.WithPort(webPort),
-		)
+		// // Create configuration with the provided flags
+		// cfg := config.Default(
+		// 	config.WithPort(webPort),
+		// )
+		//
+		// // Create a new server instance
+		// srv, err := server.New(*cfg, nil)
+		// if err != nil {
+		// 	fmt.Printf("Error creating server: %v\n", err)
+		// 	return
+		// }
+		//
+		// // Start the server
+		// srv.Start()
 
-		// Create a new server instance
-		srv, err := server.New(*cfg, nil)
-		if err != nil {
-			fmt.Printf("Error creating server: %v\n", err)
-			return
-		}
-
-		// Start the server
-		srv.Start()
+		run()
 	},
 }
 
@@ -68,4 +72,22 @@ func init() {
 	// Cobra supports local flags which only run when this command
 	// is called directly, e.g.:
 	// serveCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+}
+
+func run() {
+
+	cfg := config.Default()
+	port := cfg.Web().Port()
+
+	srv := http.Server{
+		Addr:    fmt.Sprintf(":%d", port),
+		Handler: server.NewHandler(),
+	}
+
+	fmt.Printf("internal server listening on port: %d", port)
+	err := srv.ListenAndServe()
+
+	if err != nil {
+		log.Fatal(err)
+	}
 }

@@ -7,8 +7,8 @@ import (
 	"github.com/TylerDurham/homedeck/internal/views"
 )
 
-// handleHome renders the home page using the templ template.
-func handleHome(w http.ResponseWriter, r *http.Request) {
+// home renders the home page using the templ template.
+func (s *server) home(w http.ResponseWriter, r *http.Request) {
 	// Get version from build info (placeholder for now)
 	version := "dev"
 	goVersion := runtime.Version()
