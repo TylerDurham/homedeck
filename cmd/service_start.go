@@ -1,48 +1,74 @@
-// Package cmd
-/*
-Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
-*/
+// Package cmd implements the command-line interface for HomeDeck using Cobra.
+// It provides the main entry point and all available commands.
 package cmd
 
 import (
-	"fmt"
 	"log"
 
+	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/web/handlers"
 	"github.com/TylerDurham/homedeck/internal/web/server"
 	"github.com/spf13/cobra"
 )
 
-// startCmd represents the start command
+// serveCmd represents the serve command that starts the HomeDeck web server.
 var startCmd = &cobra.Command{
 	Use:   "start",
-	Short: "A brief description of your command",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Short: "Start the HomeDeck web server",
+	Long: `Start the HomeDeck web server to serve the dashboard and API.
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+The server listens on 127.0.0.1:8080 by default. Set the HTTP_HOSTNAME and
+HTTP_PORT environment variables to change this, or use the --hostname and
+--port flags, which take precedence over the environment.
+
+Examples:
+  # Start server on default host and port (127.0.0.1:8080)
+  homedeck serve
+
+  # Start server on all network interfaces, port 3000
+  homedeck serve --hostname 0.0.0.0 --port 3000`,
 	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("start called")
-
-		err := server.Start()
-		if err != nil {
-			log.Fatalf("%v", err)
-		}
+		run(config.Default(serveOptions(cmd)...))
 	},
 }
 
+// Flag variables for the serve command
+var (
+	// webHostname is the hostname/address the server will bind to
+	webHostname string
+
+	// webPort is the port number the server will listen on
+	webPort int
+)
+
+// init registers the serve command and its flags with the root command.
 func init() {
 	serviceCmd.AddCommand(startCmd)
+	addServeFlags(startCmd)
+}
 
-	// Here you will define your flags and configuration settings.
+// addServeFlags registers the serve command's flags on cmd.
+func addServeFlags(cmd *cobra.Command) {
+	cmd.Flags().StringVar(&webHostname, "hostname", config.DefaultWebHostName, "The hostname for the HTTP server (overrides HTTP_HOSTNAME).")
+	cmd.Flags().IntVar(&webPort, "port", config.DefaultWebPort, "The port for the HTTP server (overrides HTTP_PORT).")
+}
 
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// startCmd.PersistentFlags().String("foo", "", "A help for foo")
+// serveOptions returns config overrides for the flags that were explicitly
+// passed, so that flag defaults never mask values from the environment.
+func serveOptions(cmd *cobra.Command) []config.ConfigOption {
+	var opts []config.ConfigOption
+	if cmd.Flags().Changed("hostname") {
+		opts = append(opts, config.WithHostname(webHostname))
+	}
+	if cmd.Flags().Changed("port") {
+		opts = append(opts, config.WithPort(webPort))
+	}
+	return opts
+}
 
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// startCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
+func run(cfg *config.HomeDeckConfig) {
+	log.Printf("log level set to '%s'", cfg.LogLevel())
+
+	server.Start(handlers.NewApp(cfg))
+
 }
