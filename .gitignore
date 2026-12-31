@@ -1,0 +1,52 @@
+# --- binaries / build output ---
+bin/
+/bin/
+/tmp/
+/temp/
+/dist/
+
+bookmarks.json
+import.json
+export.json
+homedeck-data/
+
+# --- test & coverage ---
+*.test
+coverage.*
+*.out
+
+# --- go workspace files ---
+go.work
+go.work.sum
+
+# --- templ generated files ---
+*_templ.go
+
+# --- env files (never commit real secrets) ---
+.env
+.env.*
+!.env.example
+
+# --- vendor (only if you intentionally commit them) ---
+/vendor/
+
+# --- editors & OS cruft ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# --- temp files ---
+/temp/
+
+# --- local database files ---
+*.db
+*.sqlite
+*.sqlite3
+
+# --- bookmark store (local state, not source) ---
+/data/
+# ...but keep a committable example so the shape is discoverable.
+!/data/bookmarks.example.json
