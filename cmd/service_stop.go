@@ -7,7 +7,9 @@ package cmd
 
 import (
 	"fmt"
+	"log"
 
+	"github.com/TylerDurham/homedeck/internal/web/server"
 	"github.com/spf13/cobra"
 )
 
@@ -23,6 +25,13 @@ This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		fmt.Println("stop called")
+
+		fmt.Println("attempting to stop server")
+		err := server.Stop()
+		if err != nil {
+			log.Fatalf("error stopping the server: %v", err)
+		}
+		fmt.Println("server has stopped!")
 	},
 }
 
