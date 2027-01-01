@@ -21,7 +21,7 @@ templ Layout(v PageView) {
 		</head>
 		<body>
 			<div class="site-header row">
-				<div class="section one-third">
+				<div class="section one-third" id="brand">
 					<span class="align align-right">
 						<div class="logo-wrap">
 							<a href="/">
@@ -31,7 +31,7 @@ templ Layout(v PageView) {
 						</div>
 					</span>
 				</div>
-				<div class="section one-third">
+				<div class="section one-third" id="search">
 					<span class="align align-center">
 						<form class="search" role="search" action="/search" method="get">
 							<label class="visually-hidden" for="site-search">Search</label>
@@ -42,14 +42,74 @@ templ Layout(v PageView) {
 						</form>
 					</span>
 				</div>
-				<div class="section one-third">
+				<div class="section one-third" id="settings">
 					<span class="align align-left">
-						Settings
+						<div class="theme-selector">
+							<button type="button" class="theme-toggle" id="theme-toggle" aria-haspopup="true" aria-expanded="false">
+								<span id="theme-label">Mocha</span>
+								<svg viewBox="0 0 24 24" aria-hidden="true" class="theme-toggle__chevron"><path d="M6 9l6 6 6-6"/></svg>
+							</button>
+							<ul class="theme-menu" id="theme-menu" role="menu" hidden>
+								<li role="menuitem" data-theme="latte">Latte</li>
+								<li role="menuitem" data-theme="frappe">Frappé</li>
+								<li role="menuitem" data-theme="macchiato">Macchiato</li>
+								<li role="menuitem" data-theme="mocha">Mocha</li>
+								<li role="menuitem" data-theme="nord">Nord</li>
+								<li role="menuitem" data-theme="dracula">Dracula</li>
+								<li role="menuitem" data-theme="gruvbox">Gruvbox</li>
+							</ul>
+						</div>
 					</span>
 				</div>
 			</div>
 			{ children... }
 			<div class="site-footer">Footer</div>
+			<script>
+				(function() {
+					var toggle = document.getElementById('theme-toggle');
+					var menu = document.getElementById('theme-menu');
+					var label = document.getElementById('theme-label');
+					var items = menu.querySelectorAll('[role="menuitem"]');
+
+					var saved = localStorage.getItem('theme');
+					var current = document.documentElement.getAttribute('data-theme') || 'mocha';
+					if (saved) {
+						document.documentElement.setAttribute('data-theme', saved);
+						current = saved;
+					}
+					label.textContent = current.charAt(0).toUpperCase() + current.slice(1);
+
+					function close() {
+						menu.hidden = true;
+						toggle.setAttribute('aria-expanded', 'false');
+					}
+
+					function open() {
+						menu.hidden = false;
+						toggle.setAttribute('aria-expanded', 'true');
+					}
+
+					toggle.addEventListener('click', function(e) {
+						e.stopPropagation();
+						menu.hidden ? open() : close();
+					});
+
+					items.forEach(function(item) {
+						item.addEventListener('click', function() {
+							var theme = this.getAttribute('data-theme');
+							document.documentElement.setAttribute('data-theme', theme);
+							localStorage.setItem('theme', theme);
+							label.textContent = this.textContent;
+							close();
+						});
+					});
+
+					document.addEventListener('click', close);
+					document.addEventListener('keydown', function(e) {
+						if (e.key === 'Escape') close();
+					});
+				})();
+			</script>
 		</body>
 	</html>
 }
