@@ -5,18 +5,26 @@ import (
 	"net/http"
 )
 
+// ServerStatus describes the result of a Status check.
 type ServerStatus struct {
+	// Description is a human-readable summary of the server state.
 	Description string
-	Error       error
-	PID         int
+	// Error holds any error encountered during the health check, if any.
+	Error error
+	// PID is the process ID of the running server, or 0 if not running.
+	PID int
 }
 
+// Status reads the pid file to discover the running server's address, checks
+// that the process is alive, and then probes the /healthz endpoint to verify
+// the server is responsive. It returns a ServerStatus describing the result
+// and a nil error unless an unexpected failure occurs.
 func Status() (ServerStatus, error) {
 
-	pid, running := readPID()
+	info, running := readServerInfo()
 
 	ss := ServerStatus{
-		PID: pid,
+		PID: info.PID,
 	}
 
 	if !running {
@@ -24,16 +32,18 @@ func Status() (ServerStatus, error) {
 		return ss, nil
 	}
 
-	resp, err := http.Get(statusURL)
+	url := fmt.Sprintf(statusURL, info.HostName, info.Port)
+
+	resp, err := http.Get(url)
 	if err != nil {
-		ss.Description = "running (pid %d) but not healthy: %v"
+		ss.Description = fmt.Sprintf("running (pid %d) but not healthy: %v", info.PID, err)
 		ss.Error = err
 		return ss, nil
 	}
 
 	defer resp.Body.Close()
 
-	ss.Description = fmt.Sprintf("running (pid %d), healthy", pid)
+	ss.Description = fmt.Sprintf("running (pid %d) at %s:%d, healthy", info.PID, info.HostName, info.Port)
 
 	return ss, nil
 }
