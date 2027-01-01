@@ -17,6 +17,11 @@
   --color-card-hover: #f3f5f7;
   --color-on-accent: #ffffff; /* text/icon color on accent-colored backgrounds */
 
+  /* Logo colors */
+  --color-logo-bg: #17212b;
+  --color-logo-primary: #0b5cad;
+  --color-logo-secondary: #16a34a;
+
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --content-width: 75rem; /* 1200px: max width of page content */
   --page-padding: 1.25rem; /* space at the left and right screen edges */
@@ -45,6 +50,9 @@
   --color-card: #e6e9ef;
   --color-card-hover: #ccd0da;
   --color-on-accent: #4c4f69;
+  --color-logo-bg: #e6e9ef;
+  --color-logo-primary: #1e66f5;
+  --color-logo-secondary: #40a02b;
 }
 
 /* Catppuccin Frappé — medium-dark theme */
@@ -62,6 +70,9 @@
   --color-card: #292c3c;
   --color-card-hover: #414559;
   --color-on-accent: #ffffff;
+  --color-logo-bg: #232634;
+  --color-logo-primary: #ca9ee6;
+  --color-logo-secondary: #8caaee;
 }
 
 /* Catppuccin Macchiato — dark theme (between Frappé and Mocha) */
@@ -79,6 +90,9 @@
   --color-card: #1e2030;
   --color-card-hover: #363a4f;
   --color-on-accent: #ffffff;
+  --color-logo-bg: #181926;
+  --color-logo-primary: #c6a0f6;
+  --color-logo-secondary: #8aadf4;
 }
 
 /* Catppuccin Mocha — darkest theme */
@@ -96,6 +110,9 @@
   --color-card: #181825;
   --color-card-hover: #313244;
   --color-on-accent: #ffffff;
+  --color-logo-bg: #11111b;
+  --color-logo-primary: #cba6f7;
+  --color-logo-secondary: #94e2d5;
 }
 
 /* Nord — arctic, blue-gray palette */
@@ -113,6 +130,9 @@
   --color-card: #3b4252;
   --color-card-hover: #434c5e;
   --color-on-accent: #2e3440;
+  --color-logo-bg: #232831;
+  --color-logo-primary: #88c0d0;
+  --color-logo-secondary: #a3be8c;
 }
 
 /* Dracula — dark purple-based palette */
@@ -130,6 +150,9 @@
   --color-card: #21222c;
   --color-card-hover: #44475a;
   --color-on-accent: #282a36;
+  --color-logo-bg: #191a21;
+  --color-logo-primary: #bd93f9;
+  --color-logo-secondary: #50fa7b;
 }
 
 /* Gruvbox — retro warm dark palette */
@@ -147,6 +170,9 @@
   --color-card: #3c3836;
   --color-card-hover: #504945;
   --color-on-accent: #282828;
+  --color-logo-bg: #1d2021;
+  --color-logo-primary: #d79921;
+  --color-logo-secondary: #83a598;
 }
 
 /* ==========================================================
@@ -246,26 +272,9 @@ a {
   text-decoration: none;
 }
 
-.logo-wrap a img {
-  display: inline-block; /* override global img { display: block } */
-  transition: filter var(--speed);
-}
-
-/* Shift the Catppuccin-colored logo to match non-Catppuccin themes */
-[data-theme="latte"] .logo-wrap a img {
-  filter: hue-rotate(180deg) saturate(0.7) brightness(1.1);
-}
-
-[data-theme="nord"] .logo-wrap a img {
-  filter: hue-rotate(30deg) saturate(0.6) brightness(1.2);
-}
-
-[data-theme="dracula"] .logo-wrap a img {
-  filter: hue-rotate(-30deg) saturate(1.2) brightness(1.1);
-}
-
-[data-theme="gruvbox"] .logo-wrap a img {
-  filter: hue-rotate(-60deg) saturate(0.8) brightness(1.15);
+.logo-svg {
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .logo-wrap a .logo-text {

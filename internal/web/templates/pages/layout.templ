@@ -25,7 +25,16 @@ templ Layout(v PageView) {
 					<span class="align align-right">
 						<div class="logo-wrap">
 							<a href="/">
-								<img src="/static/images/homedeck.svg" width="48"/>
+								<svg class="logo-svg" viewBox="0 0 512 512" width="48" height="48" aria-label="HomeDeck logo">
+									<rect width="512" height="512" rx="116" fill="var(--color-logo-bg)"/>
+									<path d="M256 116 L394 218 H118 Z" fill="var(--color-logo-primary)" stroke="var(--color-logo-primary)" stroke-width="36" stroke-linejoin="round"/>
+									<rect x="100" y="258" width="312" height="70" rx="22" fill="var(--color-logo-primary)"/>
+									<rect x="100" y="350" width="312" height="70" rx="22" fill="var(--color-logo-secondary)"/>
+									<circle cx="146" cy="293" r="14" fill="var(--color-logo-bg)"/>
+									<circle cx="146" cy="385" r="14" fill="var(--color-logo-bg)"/>
+									<rect x="282" y="282" width="92" height="22" rx="11" fill="var(--color-logo-bg)"/>
+									<rect x="282" y="374" width="92" height="22" rx="11" fill="var(--color-logo-bg)"/>
+								</svg>
 								<h1 class="logo-text">Tyler's HomeDeck</h1>
 							</a>
 						</div>
