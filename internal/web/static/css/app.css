@@ -552,12 +552,11 @@ section .full-width {
   display: flex;
   gap: 0.5rem;
   width: 100%;
-  max-width: 36rem;
 }
 
 .search__input,
 .search__button {
-  min-height: 2.75rem;
+  min-height: 3rem; /* matches the logo height */
   border-radius: 0.5rem;
   font: inherit;
 }
@@ -670,6 +669,15 @@ section .full-width {
 .theme-selector {
   position: relative;
   display: inline-flex;
+}
+
+/* Stretches the theme button to the full height of the header row */
+#settings .align {
+  height: 100%;
+}
+
+#settings .theme-selector {
+  flex: 1;
 }
 
 .theme-toggle {

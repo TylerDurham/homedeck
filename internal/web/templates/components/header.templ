@@ -1,0 +1,36 @@
+package components
+
+templ Header() {
+	<header class="site-header grid">
+		<div class="section col-4" id="brand">
+			<span class="align align-right">
+				@Logo()
+			</span>
+		</div>
+		<div class="section col-4" id="search">
+			<span class="align align-center">
+				@Search()
+			</span>
+		</div>
+		<div class="section col-1" id="settings">
+			<span class="align align-left">
+				<div class="theme-selector">
+					<button type="button" class="theme-toggle" id="theme-toggle" aria-haspopup="true" aria-expanded="false">
+						<span id="theme-label">Mocha</span>
+						<svg viewBox="0 0 24 24" aria-hidden="true" class="theme-toggle__chevron"><path d="M6 9l6 6 6-6"></path></svg>
+					</button>
+					<ul class="theme-menu" id="theme-menu" role="menu" hidden>
+						<li role="menuitem" data-theme="latte">Latte</li>
+						<li role="menuitem" data-theme="frappe">Frappé</li>
+						<li role="menuitem" data-theme="macchiato">Macchiato</li>
+						<li role="menuitem" data-theme="mocha">Mocha</li>
+						<li role="menuitem" data-theme="nord">Nord</li>
+						<li role="menuitem" data-theme="dracula">Dracula</li>
+						<li role="menuitem" data-theme="gruvbox">Gruvbox</li>
+					</ul>
+				</div>
+			</span>
+		</div>
+    <div class="col-2 align align-left align-middle">v0.0.1</div>
+	</header>
+}
