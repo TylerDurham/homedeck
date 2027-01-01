@@ -49,7 +49,7 @@
   --color-on-dark: #4c4f69;
   --color-card: #e6e9ef;
   --color-card-hover: #ccd0da;
-  --color-on-accent: #4c4f69;
+  --color-on-accent: #e6e9ef;
   --color-logo-bg: #e6e9ef;
   --color-logo-primary: #1e66f5;
   --color-logo-secondary: #40a02b;
@@ -242,7 +242,10 @@ a {
    3. Header and logo
    ========================================================== */
 .site-header {
-  background: var(--color-background);
+  padding-block: 2rem;
+  color: var(--color-on-dark);
+  background: var(--color-dark);
+  text-align: center;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -353,7 +356,6 @@ a {
 
 .one-third {
   padding: 1.5rem;
-  background: var(--color-surface);
   border-radius: 0.5rem;
 }
 
@@ -526,14 +528,14 @@ a {
   gap: 0.5rem;
   padding: 0.5rem 1.125rem;
   color: var(--color-on-accent);
-  background: var(--color-dark);
+  background: var(--color-accent);
   border: 0;
   font-weight: 600;
   cursor: pointer;
 }
 
 .search__button:hover {
-  background: var(--color-accent);
+  background: var(--color-border);
 }
 
 .search__button:focus-visible {
@@ -909,7 +911,6 @@ a {
 
   .two-thirds {
     grid-column: span 2;
-    background-color: #dbdbdb;
   }
 
   .one-third {

@@ -1,6 +1,7 @@
 package pages
 
 import "github.com/TylerDurham/homedeck/internal/config"
+import widget "github.com/TylerDurham/homedeck/internal/web/templates/components"
 
 type PageView struct {
 	title  string
@@ -23,32 +24,12 @@ templ Layout(v PageView) {
 			<div class="site-header row">
 				<div class="section one-third" id="brand">
 					<span class="align align-right">
-						<div class="logo-wrap">
-							<a href="/">
-								<svg class="logo-svg" viewBox="0 0 512 512" width="48" height="48" aria-label="HomeDeck logo">
-									<rect width="512" height="512" rx="116" fill="var(--color-logo-bg)"/>
-									<path d="M256 116 L394 218 H118 Z" fill="var(--color-logo-primary)" stroke="var(--color-logo-primary)" stroke-width="36" stroke-linejoin="round"/>
-									<rect x="100" y="258" width="312" height="70" rx="22" fill="var(--color-logo-primary)"/>
-									<rect x="100" y="350" width="312" height="70" rx="22" fill="var(--color-logo-secondary)"/>
-									<circle cx="146" cy="293" r="14" fill="var(--color-logo-bg)"/>
-									<circle cx="146" cy="385" r="14" fill="var(--color-logo-bg)"/>
-									<rect x="282" y="282" width="92" height="22" rx="11" fill="var(--color-logo-bg)"/>
-									<rect x="282" y="374" width="92" height="22" rx="11" fill="var(--color-logo-bg)"/>
-								</svg>
-								<h1 class="logo-text">Tyler's HomeDeck</h1>
-							</a>
-						</div>
+          @widget.Logo()
 					</span>
 				</div>
 				<div class="section one-third" id="search">
 					<span class="align align-center">
-						<form class="search" role="search" action="/search" method="get">
-							<label class="visually-hidden" for="site-search">Search</label>
-							<input class="search__input" id="site-search" type="search" name="q" placeholder="Search"/>
-							<button class="search__button" type="submit">
-								<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>
-							</button>
-						</form>
+          @widget.Search()
 					</span>
 				</div>
 				<div class="section one-third" id="settings">
