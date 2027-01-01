@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"log/slog"
+	"os"
 
 	"github.com/TylerDurham/homedeck/internal/config"
 	"github.com/TylerDurham/homedeck/internal/web/handlers"
@@ -30,6 +31,8 @@ Examples:
   # Start server on all network interfaces, port 3000
   homedeck serve --hostname 0.0.0.0 --port 3000`,
 	Run: func(cmd *cobra.Command, args []string) {
+
+		fmt.Printf("%v\n", args)
 		run(config.Default(serveOptions(cmd)...))
 	},
 }
@@ -60,21 +63,44 @@ func addServeFlags(cmd *cobra.Command) {
 func serveOptions(cmd *cobra.Command) []config.ConfigOption {
 	var opts []config.ConfigOption
 	if cmd.Flags().Changed("hostname") {
-		fmt.Printf("[service started w/args] %s %s\n", "--hostname", webHostname)
 		opts = append(opts, config.WithHostname(webHostname))
 	}
+
 	if cmd.Flags().Changed("port") {
-		fmt.Printf("[service started w/args] %s %d\n", "--port", webPort)
 		opts = append(opts, config.WithPort(webPort))
 	}
 	return opts
 }
 
-func run(cfg *config.HomeDeckConfig) {
-	log.Printf("log level set to '%s'", cfg.LogLevel())
 
-	err := server.Start(handlers.NewApp(cfg, slog.Default()))
+func run(cfg *config.HomeDeckConfig) {
+	logger := newLogger(cfg.LogLevel())
+	logger.Info("starting homedeck", "hostname", cfg.Web().HostName(), "port", cfg.Web().Port())
+	logger.Info("starting with", "cmd", os.Args[1:])
+
+	err := server.Start(handlers.NewApp(cfg, logger))
 	if err != nil {
 		log.Fatalf("error in server.Start(): %v", err)
 	}
+}
+
+// newLogger builds a JSON slog.Logger that writes to stderr at the given level.
+// Recognised levels: debug, info, warn, error. Falls back to info for unknown
+// values.
+func newLogger(level string) *slog.Logger {
+	var lvl slog.Level
+	switch level {
+	case "debug":
+		lvl = slog.LevelDebug
+	case "warn":
+		lvl = slog.LevelWarn
+	case "error":
+		lvl = slog.LevelError
+	default:
+		lvl = slog.LevelInfo
+	}
+
+	return slog.New(slog.NewJSONHandler(os.Stderr, &slog.HandlerOptions{
+		Level: lvl,
+	}))
 }

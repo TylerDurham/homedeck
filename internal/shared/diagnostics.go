@@ -34,7 +34,7 @@ func FuncNameFull(target int) string {
 // FuncNameShort itself, 1 = its caller). Returns the empty string if the
 // caller cannot be resolved; no errors are returned.
 func FuncNameShort(target int) string {
-	full := FuncNameFull(target)
+	full := FuncNameFull(target + 1)
 	full = strings.TrimSuffix(full, "-fm")       // method values, e.g. app.Handler
 	full = strings.ReplaceAll(full, "[...]", "") // generic functions
 
@@ -43,3 +43,5 @@ func FuncNameShort(target int) string {
 	name := base[strings.LastIndex(base, ".")+1:]
 	return fmt.Sprintf("%s.%s", pkg, name)
 }
+
+const FuncNameAttr = "exec"

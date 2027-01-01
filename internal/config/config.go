@@ -80,6 +80,8 @@ func (search SearchConfig) SearxNGURL() string {
 	return search.searxngURL
 }
 
+type Args map[string]string
+
 // HomeDeckConfig is the main configuration structure for the HomeDeck application.
 // It contains all configuration sections (web, database, etc.).
 type HomeDeckConfig struct {

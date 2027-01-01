@@ -60,7 +60,7 @@ func Start(app *handlers.App) error {
 		}
 	}()
 
-	fmt.Printf("%s: serving on %s:%d, PID %d", shared.FuncNameShort(2), srv.HostName, srv.Port, os.Getpid())
+	app.Logger().Info("server started", "exec", shared.FuncNameShort(1), "hostname", srv.HostName, "port", srv.Port, "pid", os.Getpid())
 
 	<-ctx.Done()
 	fmt.Println("shutting down...")
