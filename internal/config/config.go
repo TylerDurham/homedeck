@@ -15,7 +15,7 @@ const DefaultWebPort = 8080
 const DefaultWebHostName = "127.0.0.1"
 
 // DefaultDBPath is the default location of the SQLite database file.
-const DefaultDBPath = "./data/bookmarks.db"
+const DefaultDBPath = "./data/homedeck.db"
 
 // DefaultIconsDir is the default directory for user-supplied icon files.
 const DefaultIconsDir = "./data/icons"

@@ -5,12 +5,14 @@ import (
 	"net/http"
 
 	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/db"
 	"github.com/a-h/templ"
 )
 
 type App struct {
 	config *config.HomeDeckConfig
 	logger *slog.Logger
+	db     *db.Queries
 }
 
 func (a *App) Config() *config.HomeDeckConfig {
@@ -21,10 +23,11 @@ func (a *App) Logger() *slog.Logger {
 	return a.logger
 }
 
-func NewApp(cfg *config.HomeDeckConfig, logger *slog.Logger) *App {
+func NewApp(cfg *config.HomeDeckConfig, logger *slog.Logger, db *db.Queries) *App {
 	return &App{
 		config: cfg,
 		logger: logger,
+		db:     db,
 	}
 }
 

@@ -3,12 +3,14 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"log/slog"
 	"os"
 
 	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/db"
 	"github.com/TylerDurham/homedeck/internal/web/handlers"
 	"github.com/TylerDurham/homedeck/internal/web/server"
 	"github.com/spf13/cobra"
@@ -72,13 +74,28 @@ func serveOptions(cmd *cobra.Command) []config.ConfigOption {
 	return opts
 }
 
-
 func run(cfg *config.HomeDeckConfig) {
 	logger := newLogger(cfg.LogLevel())
 	logger.Info("starting homedeck", "hostname", cfg.Web().HostName(), "port", cfg.Web().Port())
 	logger.Info("starting with", "cmd", os.Args[1:])
 
-	err := server.Start(handlers.NewApp(cfg, logger))
+	dbPath := cfg.DB().Path()
+	logger.Info("opening database", "path", dbPath)
+
+	database, err := db.Open(context.Background(), dbPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	defer func() {
+		logger.Info("closing database", "path", dbPath)
+		database.Close()
+	}()
+
+	queries := db.New(database)
+
+	logger.Info("calling server.Start()")
+	err = server.Start(handlers.NewApp(cfg, logger, queries))
 	if err != nil {
 		log.Fatalf("error in server.Start(): %v", err)
 	}

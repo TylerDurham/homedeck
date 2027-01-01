@@ -3,10 +3,17 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/TylerDurham/homedeck/internal/services"
 	"github.com/TylerDurham/homedeck/internal/web/templates/pages"
 )
 
 func (h *Handlers) GetHomePage(w http.ResponseWriter, r *http.Request) {
-	view := pages.NewHomePageView(*h.App().Config())
+
+	svc := services.NewBookmarkService(h.App().db)
+	bkMarks, err := svc.List(r.Context())
+	if err != nil {
+
+	}
+	view := pages.NewHomePageView(*h.App().Config(), bkMarks)
 	h.WriteTemplate(w, r, pages.HomePage(view))
 }

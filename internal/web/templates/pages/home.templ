@@ -1,24 +1,26 @@
 package pages
 
-import "github.com/TylerDurham/homedeck/internal/config"
+import (
+	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/services"
+	"github.com/TylerDurham/homedeck/internal/web/templates/components"
+)
 
 type HomePageView struct {
 	PageView
+	bookmarks []services.Bookmark
 }
 
-func NewHomePageView(cfg config.HomeDeckConfig) HomePageView {
+func NewHomePageView(cfg config.HomeDeckConfig, bkMarks []services.Bookmark) HomePageView {
 	return HomePageView{
-		title:  "home | homedeck",
-		config: cfg,
+		title:     "home | homedeck",
+		config:    cfg,
+		bookmarks: bkMarks,
 	}
 }
 
 templ HomePage(v HomePageView) {
 	@Layout(v.PageView) {
-		<div class="container row">
-      <div class="section">
-			<h2>Bookmarks</h2>
-      </div>
-		</div>
+		@components.BookmarkGroup(v.bookmarks)
 	}
 }

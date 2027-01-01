@@ -4,20 +4,16 @@ package handlers
 import (
 	"net/http"
 
-	"github.com/go-chi/chi/v5"
+	"github.com/TylerDurham/homedeck/internal/services"
 )
 
-type BookmarkRoutes struct {
-}
+func (h *Handlers) GetHTMX(w http.ResponseWriter, r *http.Request) {
+	svc := services.NewBookmarkService(h.App().db)
+	bkMarks, err := svc.List(r.Context())
+	if err != nil {
 
-func (rs *BookmarkRoutes) Routes() chi.Router {
-	r := chi.NewRouter()
+	}
 
-	r.Get("/bookmarks", rs.GetHTMX)
-
-	return r
-}
-
-func (rs *BookmarkRoutes) GetHTMX(w http.ResponseWriter, r *http.Request) {
+	_ = bkMarks
 
 }

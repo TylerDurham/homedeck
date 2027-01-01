@@ -8,7 +8,7 @@ bin_dir := "bin"
 migrations_dir := "sql/migrations"
 
 # Database file the migrate-* recipes act on (same variable and default as the app)
-db_path := env("DB_PATH", "./data/bookmarks.db")
+db_path := env("DB_PATH", "./data/homedeck.db")
 
 # List all available commands
 default:
@@ -49,7 +49,19 @@ generate:
     sqlc generate
     templ generate
 
+# Show which migrations have been applied (requires goose: just dev-tools)
+migrate-status:
+    goose -dir "{{migrations_dir}}" sqlite3 "{{db_path}}" status
 
+# Apply all pending migrations (`serve` also does this on startup)
+migrate-up:
+    mkdir -p "$(dirname "{{db_path}}")"
+    goose -dir "{{migrations_dir}}" sqlite3 "{{db_path}}" up
+
+# Roll back the most recent migration; this can delete data
+[confirm("Roll back the latest migration? This can delete data. [y/N]")]
+migrate-down:
+    goose -dir "{{migrations_dir}}" sqlite3 "{{db_path}}" down
 
 # Load .env if it exists, then run the given command.
 # Usage: just run-with-env <command>

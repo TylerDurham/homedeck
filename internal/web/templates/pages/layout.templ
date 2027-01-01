@@ -21,18 +21,18 @@ templ Layout(v PageView) {
 			<title>{ v.title }</title>
 		</head>
 		<body>
-			<div class="site-header row">
-				<div class="section one-third" id="brand">
+			<header class="site-header grid">
+				<div class="section col-4" id="brand">
 					<span class="align align-right">
           @widget.Logo()
 					</span>
 				</div>
-				<div class="section one-third" id="search">
+				<div class="section col-4" id="search">
 					<span class="align align-center">
           @widget.Search()
 					</span>
 				</div>
-				<div class="section one-third" id="settings">
+				<div class="section col-4" id="settings">
 					<span class="align align-left">
 						<div class="theme-selector">
 							<button type="button" class="theme-toggle" id="theme-toggle" aria-haspopup="true" aria-expanded="false">
@@ -51,9 +51,13 @@ templ Layout(v PageView) {
 						</div>
 					</span>
 				</div>
-			</div>
-			{ children... }
-			<div class="site-footer">Footer</div>
+			</header>
+
+			<main class="site-body">
+				{ children... }
+			</main>
+
+			<footer class="site-footer">Footer</footer>
 			<script>
 				(function() {
 					var toggle = document.getElementById('theme-toggle');

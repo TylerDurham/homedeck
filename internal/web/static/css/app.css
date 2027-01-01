@@ -195,8 +195,19 @@ body {
   line-height: 1.6;
 }
 
-main {
-  flex: 1;
+/* Page sections: .site-header and .site-footer run the full width of the
+   page (see 3 and 6); .site-body is centered and limited in width. */
+.site-header,
+.site-footer {
+  width: 100%;
+}
+
+.site-body {
+  flex: 1; /* fills spare height, pushing the footer down */
+  /* Shrinks with the viewport, up to --content-width */
+  width: min(100% - 2 * var(--page-padding), var(--content-width));
+  margin-inline: auto;
+  padding-block: var(--section-space);
 }
 
 img,
@@ -242,7 +253,9 @@ a {
    3. Header and logo
    ========================================================== */
 .site-header {
-  padding-block: 2rem;
+  position: relative;
+  z-index: 10; /* keeps the theme menu above the page body */
+  padding-block: 0.25rem;
   color: var(--color-on-dark);
   background: var(--color-dark);
   text-align: center;
@@ -260,10 +273,6 @@ a {
 /* Reduce vertical padding inside header sections */
 .site-header .section {
   padding-block: 0.5rem;
-}
-
-.site-header.row {
-  padding-block: 0.25rem;
 }
 
 .logo-wrap {
@@ -336,27 +345,78 @@ a {
 /* Full page width: background runs edge to edge.
    Put a .container inside to keep the text aligned with the page,
    or leave it out to let the content run edge to edge too. */
-.section full-width {
+section .full-width {
   width: 100%;
   padding-block: var(--section-space);
   background: var(--color-surface);
 }
 
-/* Wrapper for the 2/3 and 1/3 sections. One column on small screens. */
-.row {
+/* 12-column grid. It fills whatever section it sits in, and its columns
+   respond to the grid's own width, not the viewport's. Grids can be nested.
+
+     <div class="grid">
+       <div class="col-8 col-sm-6">...</div>
+       <div class="col-4 col-sm-6">...</div>
+     </div>
+
+   .col-N     columns to span when the grid is 48rem or wider
+   .col-sm-N  columns to span when the grid is 30rem or wider
+   Otherwise, items stack at full width. */
+.grid {
+  container-type: inline-size;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: var(--gap);
-  padding-block: var(--section-space);
+  width: 100%;
+}
+
+.grid > * {
+  /* Reset so nested grids don't inherit their parent's spans */
+  --col: initial;
+  --col-sm: initial;
+  grid-column: span 12;
+}
+
+.col-1 { --col: 1; }
+.col-2 { --col: 2; }
+.col-3 { --col: 3; }
+.col-4 { --col: 4; }
+.col-5 { --col: 5; }
+.col-6 { --col: 6; }
+.col-7 { --col: 7; }
+.col-8 { --col: 8; }
+.col-9 { --col: 9; }
+.col-10 { --col: 10; }
+.col-11 { --col: 11; }
+.col-12 { --col: 12; }
+
+.col-sm-1 { --col-sm: 1; }
+.col-sm-2 { --col-sm: 2; }
+.col-sm-3 { --col-sm: 3; }
+.col-sm-4 { --col-sm: 4; }
+.col-sm-5 { --col-sm: 5; }
+.col-sm-6 { --col-sm: 6; }
+.col-sm-7 { --col-sm: 7; }
+.col-sm-8 { --col-sm: 8; }
+.col-sm-9 { --col-sm: 9; }
+.col-sm-10 { --col-sm: 10; }
+.col-sm-11 { --col-sm: 11; }
+.col-sm-12 { --col-sm: 12; }
+
+@container (min-width: 30rem) {
+  .grid > * {
+    grid-column: span var(--col-sm, 12);
+  }
+}
+
+@container (min-width: 48rem) {
+  .grid > * {
+    grid-column: span var(--col, var(--col-sm, 12));
+  }
 }
 
 .section {
   padding: 1.5rem;
-}
-
-.one-third {
-  padding: 1.5rem;
-  border-radius: 0.5rem;
 }
 
 /* ==========================================================
@@ -383,7 +443,7 @@ a {
    ========================================================== */
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
   gap: 1.25rem;
 }
 
@@ -902,18 +962,5 @@ a {
 
   .site-nav ul {
     justify-content: flex-end;
-  }
-
-  /* Three equal tracks: sections span two or one of them */
-  .row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .two-thirds {
-    grid-column: span 2;
-  }
-
-  .one-third {
-    grid-column: span 1;
   }
 }
