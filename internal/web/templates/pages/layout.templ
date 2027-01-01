@@ -88,9 +88,15 @@ templ Layout(v PageView) {
 					}
 					label.textContent = current.charAt(0).toUpperCase() + current.slice(1);
 
+					function applyTheme(theme) {
+						document.documentElement.setAttribute('data-theme', theme);
+						label.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+					}
+
 					function close() {
 						menu.hidden = true;
 						toggle.setAttribute('aria-expanded', 'false');
+						applyTheme(localStorage.getItem('theme') || current);
 					}
 
 					function open() {
@@ -104,13 +110,19 @@ templ Layout(v PageView) {
 					});
 
 					items.forEach(function(item) {
+						item.addEventListener('mouseenter', function() {
+							applyTheme(this.getAttribute('data-theme'));
+						});
 						item.addEventListener('click', function() {
 							var theme = this.getAttribute('data-theme');
-							document.documentElement.setAttribute('data-theme', theme);
 							localStorage.setItem('theme', theme);
-							label.textContent = this.textContent;
+							current = theme;
 							close();
 						});
+					});
+
+					menu.addEventListener('mouseleave', function() {
+						applyTheme(localStorage.getItem('theme') || current);
 					});
 
 					document.addEventListener('click', close);

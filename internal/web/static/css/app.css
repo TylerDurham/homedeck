@@ -667,7 +667,8 @@ a {
 .theme-menu li {
   padding: 0.4rem 0.75rem;
   font-size: 0.8125rem;
-  color: var(--color-text);
+  font-weight: 500;
+  color: var(--color-accent);
   cursor: pointer;
   transition: background var(--speed);
 }
