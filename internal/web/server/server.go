@@ -41,7 +41,13 @@ func NewServer(app *handlers.App) (*HTTPServer, error){
 	addr := net.JoinHostPort(hostName, strconv.Itoa(port))
 
 	mux := http.NewServeMux()
+	
 
+	// Seed default icons into the data directory if it doesn't exist yet
+	icoSrc := "./internal/web/static/icons" 
+	if err := SeedIcons(app, icoSrc); err != nil {
+		app.Logger().Warn("warning: could not seed icons", "error", err)
+	}
 	// handlers
 
 	// Serve static files from the static directory (CSS, JS, etc.)
