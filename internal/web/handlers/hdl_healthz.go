@@ -7,5 +7,8 @@ import (
 
 func (h *Handlers) GetHealthz(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-	io.WriteString(w, "ok")
+	_, err := io.WriteString(w, "ok")
+	if err != nil {
+		h.App().Logger().Error("GetHealthz: could not write 'ok'")
+	}
 }

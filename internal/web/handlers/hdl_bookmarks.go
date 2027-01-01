@@ -8,7 +8,6 @@ import (
 )
 
 type BookmarkRoutes struct {
-
 }
 
 func (rs *BookmarkRoutes) Routes() chi.Router {

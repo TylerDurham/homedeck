@@ -1,15 +1,10 @@
 package middleware
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"slices"
 	"strings"
-)
-
-const (
-	key = ""
 )
 
 // AllowedHostsMiddleware validates that the request's Host header
@@ -36,9 +31,4 @@ func AllowedHostsMiddleware(allowedHosts []string, next http.Handler) http.Handl
 
 		next.ServeHTTP(w, r)
 	})
-}
-
-func AllowedHosts(context.Context) ([]string, error) {
-	hosts := []string{}
-	return hosts, nil
 }

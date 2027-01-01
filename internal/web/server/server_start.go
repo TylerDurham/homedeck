@@ -4,19 +4,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net"
+	"log"
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 	"time"
 
+	"github.com/TylerDurham/homedeck/internal/shared"
 	"github.com/TylerDurham/homedeck/internal/web/handlers"
-	"github.com/TylerDurham/homedeck/internal/web/middleware"
 )
 
 func Start(app *handlers.App) error {
+
 	if pid, running := readPID(); running {
 		return fmt.Errorf("already running as pid %d", pid)
 	}
@@ -27,20 +27,9 @@ func Start(app *handlers.App) error {
 
 	defer os.Remove(pidFile)
 
-	addr := net.JoinHostPort(app.Config().Web().HostName(), strconv.Itoa(app.Config().Web().Port()))
-
-	mux := http.NewServeMux()
-
-	// handlers
-	h := handlers.NewHandler(app)
-	mux.HandleFunc("/healthz", h.GetHealthz)
-
-	// Middleware
-	handler := middleware.RequestID(mux)
-
-	srv := &http.Server{
-		Addr:    addr,
-		Handler: handler,
+	srv, err := NewServer(app)
+	if err != nil {
+		log.Fatalf("could not get new server: %v", err)
 	}
 
 	ctx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -54,7 +43,7 @@ func Start(app *handlers.App) error {
 		}
 	}()
 
-	fmt.Println("serving on :3030, pid", os.Getpid())
+	fmt.Printf("%s: serving on %s:%d, PID %d", shared.FuncNameShort(2), srv.HostName, srv.Port, os.Getpid())
 
 	<-ctx.Done()
 	fmt.Println("shutting down...")

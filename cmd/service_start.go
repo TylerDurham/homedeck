@@ -3,7 +3,9 @@
 package cmd
 
 import (
+	"fmt"
 	"log"
+	"log/slog"
 
 	"github.com/TylerDurham/homedeck/internal/config"
 	"github.com/TylerDurham/homedeck/internal/web/handlers"
@@ -58,9 +60,11 @@ func addServeFlags(cmd *cobra.Command) {
 func serveOptions(cmd *cobra.Command) []config.ConfigOption {
 	var opts []config.ConfigOption
 	if cmd.Flags().Changed("hostname") {
+		fmt.Printf("[service started w/args] %s %s\n", "--hostname", webHostname)
 		opts = append(opts, config.WithHostname(webHostname))
 	}
 	if cmd.Flags().Changed("port") {
+		fmt.Printf("[service started w/args] %s %d\n", "--port", webPort)
 		opts = append(opts, config.WithPort(webPort))
 	}
 	return opts
@@ -69,6 +73,8 @@ func serveOptions(cmd *cobra.Command) []config.ConfigOption {
 func run(cfg *config.HomeDeckConfig) {
 	log.Printf("log level set to '%s'", cfg.LogLevel())
 
-	server.Start(handlers.NewApp(cfg))
-
+	err := server.Start(handlers.NewApp(cfg, slog.Default()))
+	if err != nil {
+		log.Fatalf("error in server.Start(): %v", err)
+	}
 }
