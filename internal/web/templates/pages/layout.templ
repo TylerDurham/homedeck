@@ -1,0 +1,55 @@
+package pages
+
+import "github.com/TylerDurham/homedeck/internal/config"
+
+type PageView struct {
+	title  string
+	config config.HomeDeckConfig
+}
+
+templ Layout(v PageView) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme="mocha">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+			<link rel="stylesheet" href="/static/css/app.css"/>
+			<title>{ v.title }</title>
+		</head>
+		<body>
+			<div class="site-header row">
+				<div class="section one-third">
+					<span class="align align-right">
+						<div class="logo-wrap">
+							<a href="/">
+								<img src="/static/images/homedeck.svg" width="48"/>
+								<h1 class="logo-text">Tyler's HomeDeck</h1>
+							</a>
+						</div>
+					</span>
+				</div>
+				<div class="section one-third">
+					<span class="align align-center">
+						<form class="search" role="search" action="/search" method="get">
+							<label class="visually-hidden" for="site-search">Search</label>
+							<input class="search__input" id="site-search" type="search" name="q" placeholder="Search"/>
+							<button class="search__button" type="submit">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg>
+							</button>
+						</form>
+					</span>
+				</div>
+				<div class="section one-third">
+					<span class="align align-left">
+						Settings
+					</span>
+				</div>
+			</div>
+			{ children... }
+			<div class="site-footer">Footer</div>
+		</body>
+	</html>
+}

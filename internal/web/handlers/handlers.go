@@ -2,8 +2,10 @@ package handlers
 
 import (
 	"log/slog"
+	"net/http"
 
 	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/a-h/templ"
 )
 
 type App struct {
@@ -38,4 +40,15 @@ func NewHandler(app *App) *Handlers {
 	return &Handlers{
 		app: app,
 	}
+}
+
+// WriteTemplate renders a templ component as HTML to the response.
+//
+// Parameters:
+//   - w: HTTP response writer
+//   - r: HTTP request
+//   - comp: templ component to render
+func (h *Handlers) WriteTemplate(w http.ResponseWriter, r *http.Request, comp templ.Component) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	comp.Render(r.Context(), w)
 }

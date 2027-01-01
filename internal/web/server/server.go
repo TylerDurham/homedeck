@@ -43,8 +43,15 @@ func NewServer(app *handlers.App) (*HTTPServer, error){
 	mux := http.NewServeMux()
 
 	// handlers
+
+	// Serve static files from the static directory (CSS, JS, etc.)
+	fs := http.FileServer(http.Dir("./internal/web/static"))
+	mux.Handle("/static/", http.StripPrefix("/static/", fs))
+
 	h := handlers.NewHandler(app)
 	mux.HandleFunc("/healthz", h.GetHealthz)
+
+	mux.HandleFunc("/", h.GetHomePage)
 
 	// Middleware
 	handler := middleware.RequestID(
