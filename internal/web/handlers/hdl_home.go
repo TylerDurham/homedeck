@@ -14,6 +14,8 @@ func (h *Handlers) GetHomePage(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 
 	}
-	view := pages.NewHomePageView(*h.App().Config(), bkMarks)
+
+	cfg := h.App().Config()
+	view := pages.NewHomePageView(cfg, bkMarks)
 	h.WriteTemplate(w, r, pages.HomePage(view))
 }

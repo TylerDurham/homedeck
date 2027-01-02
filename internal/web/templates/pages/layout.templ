@@ -1,11 +1,15 @@
 package pages
 
-import "github.com/TylerDurham/homedeck/internal/config"
-import widget "github.com/TylerDurham/homedeck/internal/web/templates/components"
+import (
+	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/services"
+	widget "github.com/TylerDurham/homedeck/internal/web/templates/components"
+)
 
 type PageView struct {
-	title  string
-	config config.HomeDeckConfig
+	title     string
+	config    *config.HomeDeckConfig
+	bookmarks []services.Bookmark
 }
 
 templ Layout(v PageView) {
@@ -21,68 +25,68 @@ templ Layout(v PageView) {
 			<title>{ v.title }</title>
 		</head>
 		<body>
-      @widget.Header()
-
+			@widget.Header(v.config)
 			<main class="site-body">
 				{ children... }
 			</main>
-
 			<footer class="site-footer">Footer</footer>
 			<script>
-				(function() {
-					var toggle = document.getElementById('theme-toggle');
-					var menu = document.getElementById('theme-menu');
-					var label = document.getElementById('theme-label');
+				(function () {
+					var toggle = document.getElementById("theme-toggle");
+					var menu = document.getElementById("theme-menu");
+					var label = document.getElementById("theme-label");
 					var items = menu.querySelectorAll('[role="menuitem"]');
 
-					var saved = localStorage.getItem('theme');
-					var current = document.documentElement.getAttribute('data-theme') || 'mocha';
+					var saved = localStorage.getItem("theme");
+					var current =
+						document.documentElement.getAttribute("data-theme") || "mocha";
 					if (saved) {
-						document.documentElement.setAttribute('data-theme', saved);
+						document.documentElement.setAttribute("data-theme", saved);
 						current = saved;
 					}
-					label.textContent = current.charAt(0).toUpperCase() + current.slice(1);
+					label.textContent =
+						current.charAt(0).toUpperCase() + current.slice(1);
 
 					function applyTheme(theme) {
-						document.documentElement.setAttribute('data-theme', theme);
+						document.documentElement.setAttribute("data-theme", theme);
 						label.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
 					}
 
 					function close() {
 						menu.hidden = true;
-						toggle.setAttribute('aria-expanded', 'false');
-						applyTheme(localStorage.getItem('theme') || current);
+						toggle.setAttribute("aria-expanded", "false");
+						applyTheme(localStorage.getItem("theme") || current);
 					}
 
 					function open() {
 						menu.hidden = false;
-						toggle.setAttribute('aria-expanded', 'true');
+						toggle.setAttribute("aria-expanded", "true");
 					}
 
-					toggle.addEventListener('click', function(e) {
+					toggle.addEventListener("click", function (e) {
 						e.stopPropagation();
 						menu.hidden ? open() : close();
 					});
 
-					items.forEach(function(item) {
-						item.addEventListener('mouseenter', function() {
-							applyTheme(this.getAttribute('data-theme'));
+					items.forEach(function (item) {
+						item.addEventListener("mouseenter", function () {
+							applyTheme(this.getAttribute("data-theme"));
 						});
-						item.addEventListener('click', function() {
-							var theme = this.getAttribute('data-theme');
-							localStorage.setItem('theme', theme);
+						item.addEventListener("click", function () {
+							var theme = this.getAttribute("data-theme");
+							localStorage.setItem("theme", theme);
 							current = theme;
 							close();
 						});
 					});
 
-					menu.addEventListener('mouseleave', function() {
-						applyTheme(localStorage.getItem('theme') || current);
+					menu.addEventListener("mouseleave", function () {
+						applyTheme(localStorage.getItem("theme") || current);
 					});
 
-					document.addEventListener('click', close);
-					document.addEventListener('keydown', function(e) {
-						if (e.key === 'Escape') close();
+					document.addEventListener("click", close);
+					document.addEventListener("keydown", function (e) {
+						if (e.key === "Escape") close();
 					});
 				})();
 			</script>

@@ -22,7 +22,8 @@ build: generate
     CGO_ENABLED=0 go build -trimpath -o "{{bin_dir}}/{{bin_name}}" .
 
 # Start the server in development mode
-dev: 
+dev: build
+  just run-with-env air
 
 # Install the dev tools used by `just dev`, `just generate` and `just migrate-*`
 dev-tools:

@@ -6,21 +6,16 @@ import (
 	"github.com/TylerDurham/homedeck/internal/web/templates/components"
 )
 
-type HomePageView struct {
-	PageView
-	bookmarks []services.Bookmark
-}
-
-func NewHomePageView(cfg config.HomeDeckConfig, bkMarks []services.Bookmark) HomePageView {
-	return HomePageView{
+func NewHomePageView(cfg *config.HomeDeckConfig, bkMarks []services.Bookmark) PageView {
+	return PageView{
 		title:     "home | homedeck",
 		config:    cfg,
 		bookmarks: bkMarks,
 	}
 }
 
-templ HomePage(v HomePageView) {
-	@Layout(v.PageView) {
-		@components.BookmarkGroup(v.bookmarks)
+templ HomePage(v PageView) {
+	@Layout(v) {
+			@components.BookmarkGroup(v.bookmarks)
 	}
 }

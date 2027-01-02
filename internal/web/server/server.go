@@ -49,7 +49,9 @@ func NewServer(app *handlers.App) (*HTTPServer, error){
 		app.Logger().Warn("warning: could not seed icons", "error", err)
 	}
 	// handlers
-
+// Serve icons from the user-data icons directory (backed up with the DB).
+	iconsFS := http.FileServer(http.Dir(app.Config().Icons().Path()))
+	mux.Handle("/static/icons/", http.StripPrefix("/static/icons/", iconsFS))
 	// Serve static files from the static directory (CSS, JS, etc.)
 	fs := http.FileServer(http.Dir("./internal/web/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))

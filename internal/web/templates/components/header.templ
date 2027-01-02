@@ -1,6 +1,8 @@
 package components
 
-templ Header() {
+import "github.com/TylerDurham/homedeck/internal/config"
+
+templ Header(cfg *config.HomeDeckConfig) {
 	<header class="site-header grid">
 		<div class="section col-4" id="brand">
 			<span class="align align-right">
@@ -9,7 +11,7 @@ templ Header() {
 		</div>
 		<div class="section col-4" id="search">
 			<span class="align align-center">
-				@Search()
+				@Search(cfg.Search().SearxNGURL())
 			</span>
 		</div>
 		<div class="section col-1" id="settings">
@@ -31,6 +33,6 @@ templ Header() {
 				</div>
 			</span>
 		</div>
-    <div class="col-2 align align-left align-middle">v0.0.1</div>
+		<div class="col-2 align align-left align-middle">v0.0.1</div>
 	</header>
 }

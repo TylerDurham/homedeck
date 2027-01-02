@@ -5,9 +5,13 @@ import "github.com/TylerDurham/homedeck/internal/services"
 templ Bookmark(bkMark services.Bookmark) {
 	<article class="card col-4 card--edit">
 		<div class="card__icon">
-			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+			<a href={ bkMark.URL } target="_blank">
+				<img src={ "/static/icons/" + bkMark.Icon }/>
+			</a>
 		</div>
-		<h3 class="card__title">{ bkMark.Title }</h3>
+		<a href={ bkMark.URL } target="_blank">
+			<h3 class="card__title">{ bkMark.Title }</h3>
+		</a>
 		<p class="card__text">{ bkMark.Description }</p>
 		// CARD ACTIONS
 		<div class="card__actions">
@@ -24,9 +28,31 @@ templ Bookmark(bkMark services.Bookmark) {
 }
 
 templ BookmarkGroup(bkMarks []services.Bookmark) {
+	if len(bkMarks) == 0 {
+		@NoBookmarks()
+	} else {
+		<div class="grid">
+			for _, bookmark := range bkMarks {
+				@Bookmark(bookmark)
+			}
+		</div>
+	}
+}
+
+// NoBookmarks renders an empty state message with a call-to-action to add the first bookmark.
+templ NoBookmarks() {
 	<div class="grid">
-		for _, b := range bkMarks {
-			@Bookmark(b)
-		}
+		<div class="col-2">&nbsp;</div>
+		<form class="card col-8" hx-get="/admin/bookmarks/new" hx-target="#modal-content" hx-swap="innerHTML">
+			<div class="card__icon">
+				<img src="/static/images/homedeck.svg" height="50" width="50"/>
+			</div>
+			<h3 class="card__title">No Bookmarks!</h3>
+			<p class="card__text">
+				No bookmarks have been saved. Click to add some! &nbsp;
+				<button type="submit" class="btn">Add Bookmark</button>
+			</p>
+		</form>
+		<div class="col-2">&nbsp;</div>
 	</div>
 }

@@ -78,6 +78,10 @@ func run(cfg *config.HomeDeckConfig) {
 	logger := newLogger(cfg.LogLevel())
 	logger.Info("starting homedeck", "hostname", cfg.Web().HostName(), "port", cfg.Web().Port())
 	logger.Info("starting with", "cmd", os.Args[1:])
+	s1 := cfg.Search().SearxNGURL()
+	s2 := os.Getenv("SEARXNG_URL")
+	matches := fmt.Sprintf("SEARXNG_URL ENV matches config %t", (s1 == s2))
+	logger.Debug(matches, "config", cfg.Search().SearxNGURL(), "env", os.Getenv("SEARXNG_URL"))
 
 	dbPath := cfg.DB().Path()
 	logger.Info("opening database", "path", dbPath)
