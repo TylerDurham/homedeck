@@ -21,9 +21,15 @@ build: generate
     mkdir -p "{{bin_dir}}"
     CGO_ENABLED=0 go build -trimpath -o "{{bin_dir}}/{{bin_name}}" .
 
+
+
 # Start the server in development mode
 dev: build
   just run-with-env air
+
+# Start the server in docker
+dev-docker: build
+  docker compose up --force-recreate
 
 # Install the dev tools used by `just dev`, `just generate` and `just migrate-*`
 dev-tools:
