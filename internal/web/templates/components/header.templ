@@ -1,7 +1,9 @@
 package components
 
-import "github.com/TylerDurham/homedeck/internal/config"
-import "github.com/TylerDurham/homedeck/internal/shared"
+import (
+	"github.com/TylerDurham/homedeck/internal/config"
+	"github.com/TylerDurham/homedeck/internal/shared"
+)
 
 templ Header(cfg *config.HomeDeckConfig) {
 	<header class="site-header grid">
@@ -34,6 +36,8 @@ templ Header(cfg *config.HomeDeckConfig) {
 				</div>
 			</span>
 		</div>
-		<div class="col-2 align align-left align-middle">{ shared.Version}</div>
+		<div class="col-2 align align-left align-middle">
+			{ shared.CurrentDate() }
+		</div>
 	</header>
 }

@@ -3,6 +3,7 @@ package pages
 import (
 	"github.com/TylerDurham/homedeck/internal/config"
 	"github.com/TylerDurham/homedeck/internal/services"
+	"github.com/TylerDurham/homedeck/internal/shared"
 	widget "github.com/TylerDurham/homedeck/internal/web/templates/components"
 )
 
@@ -30,7 +31,7 @@ templ Layout(v PageView) {
 			<main class="site-body">
 				{ children... }
 			</main>
-			<footer class="site-footer">Footer</footer>
+			<footer class="site-footer">HomeDeck { shared.Version }</footer>
 			<script>
 				(function () {
 					var toggle = document.getElementById("theme-toggle");
