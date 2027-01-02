@@ -3,7 +3,7 @@ package components
 import "github.com/TylerDurham/homedeck/internal/services"
 
 templ Bookmark(bkMark services.Bookmark) {
-	<article class="card col-4 card--edit">
+	<article class="card col-4 card--edit" title={bkMark.Description}>
 		<div class="card__icon">
 			<a href={ bkMark.URL } target="_blank">
 				<img src={ "/static/icons/" + bkMark.Icon }/>
@@ -12,7 +12,7 @@ templ Bookmark(bkMark services.Bookmark) {
 		<a href={ bkMark.URL } target="_blank">
 			<h3 class="card__title">{ bkMark.Title }</h3>
 		</a>
-		<p class="card__text">{ bkMark.Description }</p>
+		<p class="card__text truncate">{ bkMark.Description }</p>
 		// CARD ACTIONS
 		<div class="card__actions">
 			// EDIT
