@@ -37,7 +37,7 @@ INSERT OR IGNORE INTO bookmarks (url, title, description, icon, category_id) VAL
   ('https://www.netflix.com', 'Netflix', 'Streaming service for TV shows and movies.', 'netflix.png', 3),
   ('https://app.plex.tv', 'Plex', 'Stream your personal media library.', 'plex.png', 3),
   ('https://www.dropbox.com', 'Dropbox', 'Cloud file storage and sharing.', 'dropbox.png', 4),
-  ('https://example.com', 'Example', 'Placeholder bookmark with the generic icon.', 'globe.svg', 4);
+  ('https://example.com', 'Example', 'Placeholder bookmark with the generic icon.', 'default.png', 4);
 
 -- +goose Down
 DROP TABLE IF EXISTS bookmarks;
