@@ -56,6 +56,16 @@ generate:
     sqlc generate
     templ generate
 
+# Generate version.go from the latest git tag
+version:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tag_name=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "v0.0.0-dev")
+    echo "Generating version.go for tag: $tag_name"
+    mkdir -p internal/shared
+    printf 'package shared\n\n// Version is the current release version, generated from git tags.\nconst Version = "%s"\n' "$tag_name" > internal/shared/version.go
+    echo "Generated internal/shared/version.go"
+
 # Show which migrations have been applied (requires goose: just dev-tools)
 migrate-status:
     goose -dir "{{migrations_dir}}" sqlite3 "{{db_path}}" status
